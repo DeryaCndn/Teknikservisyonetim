@@ -93,13 +93,13 @@ namespace Teknikservisyonetim.Controllers
         public async Task<IActionResult> Create()
         {
             await LoadDevices();
-            return View(new ServiceRecord());
+            return View(new ServiceRecordViewModel());
         }
 
         // Yeni servis kaydını oluştur
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ServiceRecord record)
+        public async Task<IActionResult> Create(ServiceRecordViewModel record)
         {
             await ValidateRecord(record);
 
@@ -109,12 +109,21 @@ namespace Teknikservisyonetim.Controllers
                 return View(record);
             }
 
-            record.CreatedAt = DateTime.Now;
+            var newRecord = new ServiceRecord
+            {
+                DeviceId = record.DeviceId,
+                ProblemDescription = record.ProblemDescription,
+                OperationsPerformed = record.OperationsPerformed,
+                TechnicianName = record.TechnicianName,
+                Status = record.Status,
+                Notes = record.Notes,
+                CreatedAt = DateTime.Now
+            };
 
-            if (record.Status == "Tamamlandı")
-                record.CompletedAt = DateTime.Now;
+            if (newRecord.Status == "Tamamlandı")
+                newRecord.CompletedAt = DateTime.Now;
 
-            _context.ServiceRecords.Add(record);
+            _context.ServiceRecords.Add(newRecord);
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
@@ -130,13 +139,24 @@ namespace Teknikservisyonetim.Controllers
 
             await LoadDevices(record.DeviceId);
 
-            return View(record);
+            var model = new ServiceRecordViewModel
+            {
+                Id = record.Id,
+                DeviceId = record.DeviceId,
+                ProblemDescription = record.ProblemDescription,
+                OperationsPerformed = record.OperationsPerformed,
+                TechnicianName = record.TechnicianName,
+                Status = record.Status,
+                Notes = record.Notes
+            };
+
+            return View(model);
         }
 
         // Servis kaydını güncelle
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ServiceRecord record)
+        public async Task<IActionResult> Edit(int id, ServiceRecordViewModel record)
         {
             if (id != record.Id)
                 return NotFound();
@@ -188,7 +208,7 @@ namespace Teknikservisyonetim.Controllers
         }
 
         // Servis kaydı doğrulama
-        private async Task ValidateRecord(ServiceRecord record)
+        private async Task ValidateRecord(ServiceRecordViewModel record)
         {
             if (record.DeviceId <= 0)
             {
