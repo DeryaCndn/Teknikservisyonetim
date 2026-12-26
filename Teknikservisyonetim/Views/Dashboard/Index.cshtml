@@ -1,0 +1,229 @@
+﻿@using Teknikservisyonetim.Models
+
+@{
+    ViewData["Title"] = "Kontrol Paneli";
+
+    var recentServices = ViewBag.RecentServices as IEnumerable<ServiceRecord>
+                         ?? Enumerable.Empty<ServiceRecord>();
+}
+
+<div class="dashboard">
+
+    <div class="page-heading">
+        <div>
+            <h1>Kontrol Paneli</h1>
+            <p>Teknik servisinizin genel durumuna hoş geldiniz.</p>
+        </div>
+
+        <div class="date-display">
+            <i class="fa-regular fa-calendar"></i>
+            <span id="currentDate"></span>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-computer"></i>
+            </div>
+            <div class="stat-info">
+                <span>Toplam Cihaz</span>
+                <h2>@ViewBag.TotalDevices</h2>
+                <small>Sistemde kayıtlı cihaz</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="stat-info">
+                <span>Bekleyen Servis</span>
+                <h2>@ViewBag.PendingServices</h2>
+                <small>İşlem bekliyor</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <div class="stat-info">
+                <span>İşlemde</span>
+                <h2>@ViewBag.InProgressServices</h2>
+                <small>Onarım devam ediyor</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-info">
+                <span>Tamamlanan</span>
+                <h2>@ViewBag.CompletedServices</h2>
+                <small>Onarım tamamlandı</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Son Servis Kayıtları</h3>
+                    <p>Sisteme eklenen son işlemler</p>
+                </div>
+
+                <a asp-controller="ServiceRecords"
+                   asp-action="Index"
+                   class="panel-link">
+                    Tümünü Gör
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="service-table">
+                    <thead>
+                        <tr>
+                            <th>Servis No</th>
+                            <th>Müşteri</th>
+                            <th>Cihaz</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (recentServices.Any())
+                        {
+                            @foreach (var record in recentServices)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>#SRV-@record.Id.ToString("D4")</strong>
+                                    </td>
+
+                                    <td>
+                                        @(record.Device?.Customer?.FullName ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(record.Device != null
+                                            ? $"{record.Device.Brand} {record.Device.Model}"
+                                            : "-")
+                                    </td>
+
+                                    <td>
+                                        @if (record.Status == "Bekliyor")
+                                        {
+                                            <span class="status-badge status-pending">
+                                                Bekliyor
+                                            </span>
+                                        }
+                                        else if (record.Status == "İşlemde")
+                                        {
+                                            <span class="status-badge status-progress">
+                                                İşlemde
+                                            </span>
+                                        }
+                                        else if (record.Status == "Tamamlandı")
+                                        {
+                                            <span class="status-badge status-completed">
+                                                Tamamlandı
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status-badge">
+                                                @record.Status
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" style="text-align:center; padding:35px; color:#92929F;">
+                                    <i class="fa-solid fa-clipboard-list"
+                                       style="font-size:25px; display:block; margin-bottom:12px;"></i>
+                                    Henüz servis kaydı bulunmuyor.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dashboard-panel quick-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Hızlı İşlemler</h3>
+                    <p>Sık kullanılan işlemler</p>
+                </div>
+            </div>
+
+            <a asp-controller="Customers"
+               asp-action="Create"
+               class="quick-action">
+                <div class="quick-icon">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div>
+                    <strong>Yeni Müşteri</strong>
+                    <span>Müşteri kaydı oluştur</span>
+                </div>
+                <i class="fa-solid fa-chevron-right arrow"></i>
+            </a>
+
+            <a asp-controller="Devices"
+               asp-action="Create"
+               class="quick-action">
+                <div class="quick-icon">
+                    <i class="fa-solid fa-laptop"></i>
+                </div>
+                <div>
+                    <strong>Yeni Cihaz</strong>
+                    <span>Cihaz kaydı oluştur</span>
+                </div>
+                <i class="fa-solid fa-chevron-right arrow"></i>
+            </a>
+
+            <a asp-controller="ServiceRecords"
+               asp-action="Create"
+               class="quick-action">
+                <div class="quick-icon">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                </div>
+                <div>
+                    <strong>Yeni Servis Kaydı</strong>
+                    <span>Arıza kaydı oluştur</span>
+                </div>
+                <i class="fa-solid fa-chevron-right arrow"></i>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const currentDateElement = document.getElementById("currentDate");
+
+        if (currentDateElement) {
+            currentDateElement.textContent =
+                new Date().toLocaleDateString("tr-TR", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
+        }
+    </script>
+}

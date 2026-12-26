@@ -1,0 +1,127 @@
+﻿@model IEnumerable<Teknikservisyonetim.Models.Customer>
+
+@{
+    ViewData["Title"] = "Müşteriler";
+    var customers = Model.ToList();
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Müşteriler</h1>
+        <p>Sistemde kayıtlı müşterileri buradan yönetebilirsiniz.</p>
+    </div>
+
+    <a asp-action="Create" class="btn-primary-custom">
+        <i class="fa-solid fa-plus"></i>
+        Yeni Müşteri
+    </a>
+</div>
+
+<div class="dashboard-panel">
+    <div class="panel-header">
+        <div>
+            <h3>Müşteri Listesi</h3>
+            <p>Kayıtlı müşteriler (@customers.Count kişi)</p>
+        </div>
+
+        <div class="customer-count">
+            <i class="fa-solid fa-users"></i>
+            <span>@customers.Count</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="service-table customer-table">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (customers.Any())
+                {
+                    @foreach (var customer in customers)
+                    {
+                        <tr>
+                            <td>
+                                <div class="customer-name">
+                                    <div class="customer-avatar">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    <strong>@customer.FullName</strong>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="customer-contact">
+                                    <i class="fa-solid fa-phone"></i>
+                                    @customer.Phone
+                                </span>
+                            </td>
+
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(customer.Email))
+                                {
+                                    <span class="customer-contact">
+                                        <i class="fa-solid fa-envelope"></i>
+                                        @customer.Email
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted-custom">Belirtilmemiş</span>
+                                }
+                            </td>
+
+                            <td>@customer.CreatedAt.ToString("dd.MM.yyyy")</td>
+
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@customer.Id"
+                                       class="btn-edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@customer.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Bu müşteriyi silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn-delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                            Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                                <strong>Henüz müşteri bulunmuyor</strong>
+                                <p>İlk müşterinizi ekleyerek başlayabilirsiniz.</p>
+                                <a asp-action="Create" class="btn-primary-custom">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Müşteri Ekle
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

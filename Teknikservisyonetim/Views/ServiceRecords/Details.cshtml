@@ -1,0 +1,161 @@
+﻿@model Teknikservisyonetim.Models.ServiceRecord
+
+@{
+    ViewData["Title"] = "Servis Detayı";
+
+    string statusClass = Model.Status switch
+    {
+        "Bekliyor" => "status-pending",
+        "İşlemde" => "status-progress",
+        "Tamamlandı" => "status-completed",
+        _ => ""
+    };
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Servis Detayı</h1>
+        <p>Servis kaydının tüm bilgilerini görüntüleyin.</p>
+    </div>
+
+    <div class="heading-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-primary-custom">
+            <i class="fa-solid fa-pen"></i>
+            Düzenle
+        </a>
+
+        <a asp-action="Index" class="btn-secondary-custom">
+            <i class="fa-solid fa-arrow-left"></i>
+            Geri Dön
+        </a>
+    </div>
+</div>
+
+<div class="service-details-container">
+
+    <section class="dashboard-panel detail-panel">
+        <div class="detail-header">
+            <div>
+                <span class="detail-label">SERVİS KAYIT NUMARASI</span>
+                <h2>#@Model.Id</h2>
+            </div>
+
+            <span class="status-badge @statusClass">
+                @Model.Status
+            </span>
+        </div>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span>Kayıt Tarihi</span>
+                <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Tamamlanma Tarihi</span>
+                <strong>
+                    @(Model.CompletedAt.HasValue
+                        ? Model.CompletedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                        : "Henüz tamamlanmadı")
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span><i class="fa-solid fa-user-gear"></i> İşlemi Yapan Personel</span>
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.TechnicianName)
+                    ? "Belirtilmemiş"
+                    : Model.TechnicianName)
+                </strong>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="dashboard-panel detail-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-user"></i> Müşteri Bilgileri</h2>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span>Ad Soyad</span>
+                <strong>@(Model.Device?.Customer?.FullName ?? "Belirtilmemiş")</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Telefon</span>
+                <strong>@(Model.Device?.Customer?.Phone ?? "Belirtilmemiş")</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>E-posta</span>
+                <strong>@(Model.Device?.Customer?.Email ?? "Belirtilmemiş")</strong>
+            </div>
+
+            <div class="detail-item full-width">
+                <span>Adres</span>
+                <strong>@(Model.Device?.Customer?.Address ?? "Belirtilmemiş")</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-panel detail-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-computer"></i> Cihaz Bilgileri</h2>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span>Cihaz Türü</span>
+                <strong>@(Model.Device?.DeviceType ?? "Belirtilmemiş")</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Marka</span>
+                <strong>@(Model.Device?.Brand ?? "Belirtilmemiş")</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Model</span>
+                <strong>@(Model.Device?.Model ?? "Belirtilmemiş")</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Seri Numarası</span>
+                <strong>@(Model.Device?.SerialNumber ?? "Belirtilmemiş")</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-panel detail-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-triangle-exclamation"></i> Arıza ve İşlem Bilgileri</h2>
+        </div>
+
+        <div class="detail-description">
+            <span>Arıza Açıklaması</span>
+            <p>@Model.ProblemDescription</p>
+        </div>
+
+        <div class="detail-description">
+            <span>Yapılan İşlemler</span>
+            <p>
+                @(string.IsNullOrWhiteSpace(Model.OperationsPerformed)
+                    ? "Henüz işlem bilgisi girilmemiş."
+                    : Model.OperationsPerformed)
+            </p>
+        </div>
+
+        <div class="detail-description">
+            <span>Ek Notlar</span>
+            <p>
+                @(string.IsNullOrWhiteSpace(Model.Notes)
+                    ? "Ek not bulunmuyor."
+                    : Model.Notes)
+            </p>
+        </div>
+    </section>
+
+</div>

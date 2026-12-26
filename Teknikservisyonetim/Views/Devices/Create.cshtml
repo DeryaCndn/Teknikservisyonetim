@@ -1,0 +1,236 @@
+﻿@model Teknikservisyonetim.Models.DeviceCreateViewModel
+
+@{
+    ViewData["Title"] = "Yeni Cihaz";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Yeni Cihaz</h1>
+        <p>Sisteme yeni bir cihaz kaydı ekleyin.</p>
+    </div>
+
+    <a asp-action="Index" class="btn-secondary-custom">
+        <i class="fa-solid fa-arrow-left"></i>
+        Cihaz Listesine Dön
+    </a>
+</div>
+
+<form asp-action="Create" method="post">
+
+    <div class="dashboard-panel form-panel device-form-panel">
+
+        <div class="panel-header">
+            <div>
+                <h3><i class="fa-solid fa-laptop"></i> Cihaz Bilgileri</h3>
+                <p>Cihazın teknik bilgilerini doldurun.</p>
+            </div>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-section-title">
+            <i class="fa-solid fa-microchip"></i>
+            Teknik Bilgiler
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label asp-for="DeviceType">Cihaz Türü</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-laptop"></i>
+                    <select asp-for="DeviceType">
+                        <option value="">Cihaz türü seçin</option>
+                        <option value="Bilgisayar">Bilgisayar</option>
+                        <option value="Dizüstü Bilgisayar">Dizüstü Bilgisayar</option>
+                        <option value="Yazıcı">Yazıcı</option>
+                        <option value="Monitör">Monitör</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Telefon">Telefon</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+                <span asp-validation-for="DeviceType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Brand">Marka</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-tag"></i>
+                    <input asp-for="Brand"
+                           type="text"
+                           placeholder="Örn. Lenovo" />
+                </div>
+                <span asp-validation-for="Brand" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Model">Model</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-box"></i>
+                    <input asp-for="Model"
+                           type="text"
+                           placeholder="Örn. ThinkPad E14" />
+                </div>
+                <span asp-validation-for="Model" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SerialNumber">Seri Numarası</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-barcode"></i>
+                    <input asp-for="SerialNumber"
+                           type="text"
+                           placeholder="Seri numarasını girin" />
+                </div>
+                <span asp-validation-for="SerialNumber" class="text-danger"></span>
+                <small>Bu alan isteğe bağlıdır.</small>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="dashboard-panel form-panel device-form-panel">
+
+        <div class="panel-header">
+            <div>
+                <h3><i class="fa-solid fa-user"></i> Müşteri Bilgileri</h3>
+                <p>Cihazın sahibini seçin veya yeni müşteri oluşturun.</p>
+            </div>
+        </div>
+
+        <div class="form-section-title">
+            <i class="fa-solid fa-users"></i>
+            Kayıtlı Müşteri Seçimi
+        </div>
+
+        <div class="form-group">
+            <label asp-for="CustomerId">Kayıtlı Müşteri</label>
+
+            <div class="input-icon-wrapper">
+                <i class="fa-solid fa-user-check"></i>
+                <select asp-for="CustomerId"
+                        asp-items="ViewBag.CustomerId"
+                        id="customerSelect">
+                    <option value="">Kayıtlı müşteri seçin</option>
+                </select>
+            </div>
+
+            <span asp-validation-for="CustomerId" class="text-danger"></span>
+            <small>Listeden mevcut bir müşteri seçebilirsiniz.</small>
+        </div>
+
+        <div class="form-divider">
+            <span>VEYA</span>
+        </div>
+
+        <div class="form-section-title">
+            <i class="fa-solid fa-user-plus"></i>
+            Yeni Müşteri Oluştur
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label asp-for="NewCustomerFullName">Ad Soyad</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input asp-for="NewCustomerFullName"
+                           id="newCustomerName"
+                           type="text"
+                           placeholder="Müşterinin adı ve soyadı" />
+                </div>
+                <span asp-validation-for="NewCustomerFullName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="NewCustomerPhone">Telefon</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-phone"></i>
+                    <input asp-for="NewCustomerPhone"
+                           type="tel"
+                           placeholder="05XX XXX XX XX" />
+                </div>
+                <span asp-validation-for="NewCustomerPhone" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="NewCustomerEmail">E-posta</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input asp-for="NewCustomerEmail"
+                           type="email"
+                           placeholder="ornek@mail.com" />
+                </div>
+                <span asp-validation-for="NewCustomerEmail" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="NewCustomerAddress">Adres</label>
+                <div class="input-icon-wrapper textarea-wrapper">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <textarea asp-for="NewCustomerAddress"
+                              rows="4"
+                              placeholder="Müşterinin adres bilgilerini girin..."></textarea>
+                </div>
+                <span asp-validation-for="NewCustomerAddress" class="text-danger"></span>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn-secondary-custom">
+            <i class="fa-solid fa-xmark"></i>
+            İptal
+        </a>
+
+        <button type="submit" class="btn-primary-custom">
+            <i class="fa-solid fa-floppy-disk"></i>
+            Cihazı Kaydet
+        </button>
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const customerSelect = document.getElementById("customerSelect");
+
+        const newCustomerFields = [
+            document.getElementById("newCustomerName"),
+            document.getElementById("NewCustomerPhone"),
+            document.getElementById("NewCustomerEmail"),
+            document.getElementById("NewCustomerAddress")
+        ];
+
+        if (customerSelect instanceof HTMLSelectElement) {
+
+            customerSelect.addEventListener("change", () => {
+                if (customerSelect.value !== "") {
+                    newCustomerFields.forEach(field => {
+                        if (field instanceof HTMLInputElement ||
+                            field instanceof HTMLTextAreaElement) {
+                            field.value = "";
+                        }
+                    });
+                }
+            });
+
+            newCustomerFields.forEach(field => {
+                if (field instanceof HTMLInputElement ||
+                    field instanceof HTMLTextAreaElement) {
+
+                    field.addEventListener("input", () => {
+                        if (field.value.trim() !== "") {
+                            customerSelect.value = "";
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}

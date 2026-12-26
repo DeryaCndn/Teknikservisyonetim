@@ -1,0 +1,132 @@
+﻿@model IEnumerable<Teknikservisyonetim.Models.Device>
+
+@{
+    ViewData["Title"] = "Cihazlar";
+    var devices = Model.ToList();
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Cihazlar</h1>
+        <p>Sistemde kayıtlı cihazları buradan yönetebilirsiniz.</p>
+    </div>
+
+    <a asp-action="Create" class="btn-primary-custom">
+        <i class="fa-solid fa-plus"></i>
+        Yeni Cihaz
+    </a>
+</div>
+
+<div class="dashboard-panel">
+    <div class="panel-header">
+        <div>
+            <h3>Cihaz Listesi</h3>
+            <p>Kayıtlı cihazlar (@devices.Count adet)</p>
+        </div>
+
+        <div class="device-count">
+            <i class="fa-solid fa-laptop"></i>
+            <span>@devices.Count</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="service-table device-table">
+            <thead>
+                <tr>
+                    <th>Cihaz Türü</th>
+                    <th>Marka</th>
+                    <th>Model</th>
+                    <th>Seri Numarası</th>
+                    <th>Müşteri</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (devices.Any())
+                {
+                    @foreach (var device in devices)
+                    {
+                        <tr>
+                            <td>
+                                <span class="device-type">
+                                    <i class="fa-solid fa-laptop"></i>
+                                    @device.DeviceType
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="device-brand">@device.Brand</strong>
+                            </td>
+
+                            <td>@device.Model</td>
+
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(device.SerialNumber))
+                                {
+                                    <span class="serial-number">@device.SerialNumber</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted-custom">Belirtilmemiş</span>
+                                }
+                            </td>
+
+                            <td>
+                                <span class="device-customer">
+                                    <i class="fa-solid fa-user"></i>
+                                    @(device.Customer?.FullName ?? "Müşteri bilgisi yok")
+                                </span>
+                            </td>
+
+                            <td>@device.CreatedAt.ToString("dd.MM.yyyy")</td>
+
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@device.Id"
+                                       class="btn-edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@device.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Bu cihazı silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn-delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                            Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="fa-solid fa-laptop"></i>
+                                </div>
+
+                                <strong>Henüz cihaz bulunmuyor</strong>
+                                <p>İlk cihazınızı sisteme ekleyerek başlayabilirsiniz.</p>
+
+                                <a asp-action="Create" class="btn-primary-custom">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Cihaz Ekle
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Ayarlar";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Ayarlar</h1>
+        <p>Teknik servis yönetim sisteminin genel ayarlarını yönetin.</p>
+    </div>
+</div>
+
+<div class="settings-container">
+
+    <section class="dashboard-panel settings-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-building"></i> İşletme Bilgileri</h2>
+        </div>
+
+        <div class="settings-form">
+            <div class="form-group">
+                <label>İşletme Adı</label>
+                <input type="text" class="form-control" value="Teknik Servis" />
+            </div>
+
+            <div class="form-group">
+                <label>Telefon</label>
+                <input type="text" class="form-control" placeholder="05XX XXX XX XX" />
+            </div>
+
+            <div class="form-group">
+                <label>E-posta</label>
+                <input type="email" class="form-control" placeholder="ornek@mail.com" />
+            </div>
+
+            <div class="form-group">
+                <label>Adres</label>
+                <textarea class="form-control" rows="3" placeholder="İşletme adresi"></textarea>
+            </div>
+        </div>
+
+        <p class="settings-note">Bu bölüm şu anda örnek arayüzdür. Bilgiler henüz veritabanına kaydedilmez.</p>
+    </section>
+
+    <section class="dashboard-panel settings-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-user-gear"></i> Yönetici Bilgileri</h2>
+        </div>
+
+        <div class="settings-form">
+            <div class="form-group">
+                <label>Yönetici Adı</label>
+                <input type="text" class="form-control" value="Yönetici" />
+            </div>
+
+            <div class="form-group">
+                <label>Kullanıcı Adı</label>
+                <input type="text" class="form-control" value="admin" />
+            </div>
+        </div>
+
+        <p class="settings-note">Giriş sistemi henüz eklenmediği için bu bilgiler yalnızca görsel amaçlıdır.</p>
+    </section>
+
+    <section class="dashboard-panel settings-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-palette"></i> Görünüm Ayarları</h2>
+        </div>
+
+        <div class="settings-option">
+            <div>
+                <strong>Koyu Tema</strong>
+                <p>Sistemin koyu renk görünümünü kullanır.</p>
+            </div>
+
+            <span class="settings-active">Aktif</span>
+        </div>
+
+        <div class="settings-option">
+            <div>
+                <strong>Arayüz Sürümü</strong>
+                <p>Teknik Servis Yönetim Sistemi</p>
+            </div>
+
+            <span class="settings-version">1.0.0</span>
+        </div>
+    </section>
+
+    <section class="dashboard-panel settings-panel danger-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-triangle-exclamation"></i> Veri Yönetimi</h2>
+        </div>
+
+        <p>
+            Müşteri, cihaz ve servis kayıtları veritabanında saklanır.
+            Bu sürümde toplu veri silme işlemi bulunmamaktadır.
+        </p>
+
+        <button type="button" class="btn-delete" disabled>
+            <i class="fa-solid fa-trash"></i>
+            Tüm Verileri Sıfırla
+        </button>
+
+        <p class="settings-note">Bu buton güvenlik amacıyla devre dışı bırakılmıştır.</p>
+    </section>
+
+</div>

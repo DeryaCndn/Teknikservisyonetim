@@ -1,0 +1,123 @@
+﻿@model Teknikservisyonetim.Models.Device
+
+@{
+    ViewData["Title"] = "Cihaz Düzenle";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Cihaz Düzenle</h1>
+        <p>Cihaz bilgilerini ve bağlı olduğu müşteriyi güncelleyebilirsiniz.</p>
+    </div>
+
+    <a asp-action="Index" class="btn-secondary-custom">
+        <i class="fa-solid fa-arrow-left"></i>
+        Cihaz Listesine Dön
+    </a>
+</div>
+
+<div class="dashboard-panel form-panel device-form-panel">
+
+    <div class="panel-header">
+        <div>
+            <h3><i class="fa-solid fa-laptop"></i> Cihaz Bilgileri</h3>
+            <p>Cihazın teknik bilgilerini düzenleyin.</p>
+        </div>
+    </div>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-section-title">
+            <i class="fa-solid fa-microchip"></i>
+            Teknik Bilgiler
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label asp-for="DeviceType">Cihaz Türü</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-laptop"></i>
+                    <select asp-for="DeviceType">
+                        <option value="">Cihaz türü seçin</option>
+                        <option value="Bilgisayar">Bilgisayar</option>
+                        <option value="Dizüstü Bilgisayar">Dizüstü Bilgisayar</option>
+                        <option value="Yazıcı">Yazıcı</option>
+                        <option value="Monitör">Monitör</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Telefon">Telefon</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+                <span asp-validation-for="DeviceType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Brand">Marka</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-tag"></i>
+                    <input asp-for="Brand"
+                           type="text"
+                           placeholder="Örn. Lenovo" />
+                </div>
+                <span asp-validation-for="Brand" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Model">Model</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-box"></i>
+                    <input asp-for="Model"
+                           type="text"
+                           placeholder="Örn. ThinkPad E14" />
+                </div>
+                <span asp-validation-for="Model" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SerialNumber">Seri Numarası</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-barcode"></i>
+                    <input asp-for="SerialNumber"
+                           type="text"
+                           placeholder="Seri numarasını girin" />
+                </div>
+                <span asp-validation-for="SerialNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="CustomerId">Müşteri</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-user-check"></i>
+                    <select asp-for="CustomerId"
+                            asp-items="ViewBag.CustomerId">
+                        <option value="">Müşteri seçin</option>
+                    </select>
+                </div>
+                <span asp-validation-for="CustomerId" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="Index" class="btn-secondary-custom">
+                <i class="fa-solid fa-xmark"></i>
+                İptal
+            </a>
+
+            <button type="submit" class="btn-primary-custom">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Değişiklikleri Kaydet
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

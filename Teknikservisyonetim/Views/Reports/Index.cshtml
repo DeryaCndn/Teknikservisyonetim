@@ -1,0 +1,123 @@
+﻿@{
+    ViewData["Title"] = "Raporlar";
+
+    var deviceTypes = ViewBag.DeviceTypes;
+    var monthlyServices = ViewBag.MonthlyServices;
+
+    string[] monthNames =
+    {
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+    };
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Raporlar</h1>
+        <p>Teknik servisinizin genel performansını inceleyin.</p>
+    </div>
+</div>
+
+<div class="report-stats">
+
+    <div class="report-card">
+        <span>Toplam Müşteri</span>
+        <strong>@ViewBag.TotalCustomers</strong>
+        <i class="fa-solid fa-users"></i>
+    </div>
+
+    <div class="report-card">
+        <span>Toplam Cihaz</span>
+        <strong>@ViewBag.TotalDevices</strong>
+        <i class="fa-solid fa-computer"></i>
+    </div>
+
+    <div class="report-card">
+        <span>Toplam Servis</span>
+        <strong>@ViewBag.TotalServices</strong>
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+    </div>
+
+    <div class="report-card">
+        <span>Tamamlanan Servis</span>
+        <strong>@ViewBag.CompletedServices</strong>
+        <i class="fa-solid fa-circle-check"></i>
+    </div>
+
+</div>
+
+<div class="reports-grid">
+
+    <div class="dashboard-panel">
+        <div class="panel-header">
+            <h2>Servis Durumları</h2>
+        </div>
+
+        <div class="report-status-list">
+            <div>
+                <span class="status-dot pending"></span>
+                <span>Bekliyor</span>
+                <strong>@ViewBag.PendingServices</strong>
+            </div>
+
+            <div>
+                <span class="status-dot progress"></span>
+                <span>İşlemde</span>
+                <strong>@ViewBag.InProgressServices</strong>
+            </div>
+
+            <div>
+                <span class="status-dot completed"></span>
+                <span>Tamamlandı</span>
+                <strong>@ViewBag.CompletedServices</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-panel">
+        <div class="panel-header">
+            <h2>Cihaz Türlerine Göre Dağılım</h2>
+        </div>
+
+        @if (deviceTypes != null && deviceTypes.Count > 0)
+        {
+            <div class="report-list">
+                @foreach (var item in deviceTypes)
+                {
+                    <div class="report-list-item">
+                        <span>@item.DeviceType</span>
+                        <strong>@item.Count</strong>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="report-empty">Henüz cihaz kaydı bulunmuyor.</p>
+        }
+    </div>
+
+    <div class="dashboard-panel full-width">
+        <div class="panel-header">
+            <h2>Aylık Servis Kayıtları</h2>
+        </div>
+
+        @if (monthlyServices != null && monthlyServices.Count > 0)
+        {
+            <div class="report-list monthly-list">
+                @foreach (var item in monthlyServices)
+                {
+                    <div class="report-list-item">
+                        <span>@monthNames[item.Month - 1] @item.Year</span>
+                        <strong>@item.Count servis</strong>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="report-empty">Henüz servis kaydı bulunmuyor.</p>
+        }
+    </div>
+
+</div>

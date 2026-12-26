@@ -1,0 +1,143 @@
+﻿
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Teknik Servis Yönet</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/customers.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/devices.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/services.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/settings.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+</head>
+
+<body>
+    <div class="app-container">
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
+                <div class="logo-text">
+                    <h3>TeknikServis</h3>
+                    <span>YÖNETİM SİSTEMİ</span>
+                </div>
+
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <span class="menu-title">ANA MENÜ</span>
+
+                <a asp-controller="Dashboard" asp-action="Index" class="menu-item">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Kontrol Paneli</span>
+                </a>
+
+                <span class="menu-title">YÖNETİM</span>
+
+                <a asp-controller="Customers" asp-action="Index" class="menu-item">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Müşteriler</span>
+                </a>
+
+                <a asp-controller="Devices" asp-action="Index" class="menu-item">
+                    <i class="fa-solid fa-computer"></i>
+                    <span>Cihazlar</span>
+                </a>
+
+                <a asp-controller="ServiceRecords" asp-action="Index" class="menu-item">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>Servis Kayıtları</span>
+                </a>
+
+                <span class="menu-title">DİĞER</span>
+
+                <a asp-controller="Reports" asp-action="Index" class="menu-item">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Raporlar</span>
+                </a>
+
+                <a asp-controller="Settings" asp-action="Index" class="menu-item">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Ayarlar</span>
+                </a>
+
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="footer-icon">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+
+                <div class="footer-text">
+                    <strong>Yönetici</strong>
+                    <span>Admin Paneli</span>
+                </div>
+            </div>
+
+        </aside>
+
+        <div class="main-content">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <span class="page-indicator">YÖNETİM PANELİ</span>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="topbar-icon">
+                        <i class="fa-regular fa-bell"></i>
+                    </button>
+
+                    <div class="topbar-user">
+                        <div class="user-avatar">Y</div>
+
+                        <div class="user-info">
+                            <strong>Yönetici</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+
+            </header>
+
+            <main class="page-content">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>© 2026 Teknik Servis Yönetim Sistemi</span>
+                <span>Yönetim Paneli</span>
+            </footer>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/sidebar.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

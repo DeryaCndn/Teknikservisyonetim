@@ -1,0 +1,115 @@
+﻿
+.settings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.settings-panel {
+    padding: 24px;
+}
+
+    .settings-panel .panel-header {
+        margin-bottom: 22px;
+    }
+
+        .settings-panel .panel-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .settings-panel .panel-header h2 i {
+                color: #a855f7;
+            }
+
+.settings-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+    .settings-form .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .settings-form label {
+        color: #d5d4df;
+        font-size: 14px;
+    }
+
+    .settings-form textarea {
+        resize: vertical;
+    }
+
+.settings-note {
+    margin-top: 18px;
+    color: #92919f;
+    font-size: 13px;
+}
+
+.settings-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+    border-bottom: 1px solid #292936;
+}
+
+    .settings-option:last-child {
+        border-bottom: none;
+    }
+
+    .settings-option strong {
+        color: #eee;
+    }
+
+    .settings-option p {
+        margin: 5px 0 0;
+        color: #92919f;
+        font-size: 13px;
+    }
+
+.settings-active,
+.settings-version {
+    color: #c084fc;
+    background: rgba(168, 85, 247, 0.12);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.danger-panel {
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+    .danger-panel .panel-header h2 i {
+        color: #ef4444;
+    }
+
+    .danger-panel > p {
+        color: #aaa9b8;
+        line-height: 1.7;
+    }
+
+    .danger-panel .btn-delete:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+@media (max-width: 650px) {
+    .settings-form {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-panel {
+        padding: 18px;
+    }
+
+    .settings-option {
+        align-items: flex-start;
+    }
+}

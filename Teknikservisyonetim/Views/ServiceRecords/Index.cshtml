@@ -1,0 +1,215 @@
+﻿@model IEnumerable<Teknikservisyonetim.Models.ServiceRecord>
+
+@{
+    ViewData["Title"] = "Servis Kayıtları";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Servis Kayıtları</h1>
+        <p>Teknik servise alınan cihazların arıza ve işlem kayıtlarını yönetin.</p>
+    </div>
+
+    <a asp-action="Create" class="btn-primary-custom">
+        <i class="fa-solid fa-plus"></i>
+        Yeni Servis Kaydı
+    </a>
+</div>
+
+<div class="dashboard-panel">
+    <div class="panel-header">
+        <div>
+            <h3><i class="fa-solid fa-clipboard-list"></i> Servis Kayıt Listesi</h3>
+            <p>Bulunan kayıt: @Model.Count()</p>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="get" class="service-filter-form">
+
+        <div class="filter-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text"
+                   name="search"
+                   value="@ViewBag.Search"
+                   placeholder="Müşteri, cihaz, personel veya arıza ara..." />
+        </div>
+
+        <div class="filter-status">
+            <select name="status">
+                <option value="">Tüm Durumlar</option>
+
+                @if ((string?)ViewBag.Status == "Bekliyor")
+                {
+                    <option value="Bekliyor" selected>Bekliyor</option>
+                }
+                else
+                {
+                    <option value="Bekliyor">Bekliyor</option>
+                }
+
+                @if ((string?)ViewBag.Status == "İşlemde")
+                {
+                    <option value="İşlemde" selected>İşlemde</option>
+                }
+                else
+                {
+                    <option value="İşlemde">İşlemde</option>
+                }
+
+                @if ((string?)ViewBag.Status == "Tamamlandı")
+                {
+                    <option value="Tamamlandı" selected>Tamamlandı</option>
+                }
+                else
+                {
+                    <option value="Tamamlandı">Tamamlandı</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter-date">
+            <label for="startDate">Başlangıç Tarihi</label>
+            <input type="date"
+                   id="startDate"
+                   name="startDate"
+                   value="@ViewBag.StartDate" />
+        </div>
+
+        <div class="filter-date">
+            <label for="endDate">Bitiş Tarihi</label>
+            <input type="date"
+                   id="endDate"
+                   name="endDate"
+                   value="@ViewBag.EndDate" />
+        </div>
+
+        <button type="submit" class="btn-primary-custom">
+            <i class="fa-solid fa-filter"></i>
+            Filtrele
+        </button>
+
+        <a asp-action="Index" class="btn-secondary-custom">
+            <i class="fa-solid fa-rotate-left"></i>
+            Temizle
+        </a>
+
+    </form>
+
+    <div class="table-responsive">
+        <table class="service-table">
+            <thead>
+                <tr>
+                    <th>Kayıt No</th>
+                    <th>Cihaz</th>
+                    <th>Müşteri</th>
+                    <th>İşlemi Yapan Personel</th>
+                    <th>Arıza Açıklaması</th>
+                    <th>Durum</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var record in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>#@record.Id</strong>
+                            </td>
+
+                            <td>
+                                @(record.Device != null
+                                    ? $"{record.Device.Brand} {record.Device.Model}"
+                                    : "-")
+                            </td>
+
+                            <td>
+                                @(record.Device?.Customer?.FullName ?? "-")
+                            </td>
+
+                            <td>
+                                <span>
+                                    <i class="fa-solid fa-user-gear"></i>
+                                    @(string.IsNullOrWhiteSpace(record.TechnicianName)
+                                        ? "Belirtilmemiş"
+                                        : record.TechnicianName)
+                                </span>
+                            </td>
+
+                            <td>
+                                @{
+                                    var description = record.ProblemDescription ?? "-";
+                                }
+
+                                @(description.Length > 60
+                                    ? description.Substring(0, 60) + "..."
+                                    : description)
+                            </td>
+
+                            <td>
+                                @if (record.Status == "Bekliyor")
+                                {
+                                    <span class="status-badge status-pending">Bekliyor</span>
+                                }
+                                else if (record.Status == "İşlemde")
+                                {
+                                    <span class="status-badge status-progress">İşlemde</span>
+                                }
+                                else if (record.Status == "Tamamlandı")
+                                {
+                                    <span class="status-badge status-completed">Tamamlandı</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge">@record.Status</span>
+                                }
+                            </td>
+
+                            <td>@record.CreatedAt.ToString("dd.MM.yyyy")</td>
+
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="Details"
+                                       asp-route-id="@record.Id"
+                                       class="btn-edit">
+                                        <i class="fa-solid fa-eye"></i>
+                                        Detay
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@record.Id"
+                                       class="btn-edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@record.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Bu servis kaydını silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn-delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                            Sil
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" style="text-align:center; padding:35px; color:#92929F;">
+                            <i class="fa-solid fa-magnifying-glass" style="font-size:25px; display:block; margin-bottom:12px;"></i>
+                            Arama kriterlerine uygun servis kaydı bulunamadı.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

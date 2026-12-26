@@ -1,0 +1,105 @@
+﻿@model Teknikservisyonetim.Models.ServiceRecord
+
+@{
+    ViewData["Title"] = "Servis Kaydını Düzenle";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Servis Kaydını Düzenle</h1>
+        <p>#@Model.Id numaralı servis kaydının bilgilerini güncelleyin.</p>
+    </div>
+
+    <a asp-action="Index" class="btn-secondary-custom">
+        <i class="fa-solid fa-arrow-left"></i>
+        Geri Dön
+    </a>
+</div>
+
+<div class="dashboard-panel form-panel">
+    <div class="panel-header">
+        <div>
+            <h3><i class="fa-solid fa-clipboard-list"></i> Servis Bilgileri</h3>
+            <p>Kayıt üzerindeki bilgileri düzenleyin.</p>
+        </div>
+    </div>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label asp-for="DeviceId">Cihaz</label>
+                <select asp-for="DeviceId" asp-items="ViewBag.DeviceId">
+                    <option value="">Cihaz seçin</option>
+                </select>
+                <span asp-validation-for="DeviceId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Status">Servis Durumu</label>
+                <select asp-for="Status">
+                    <option value="Bekliyor">Bekliyor</option>
+                    <option value="İşlemde">İşlemde</option>
+                    <option value="Tamamlandı">Tamamlandı</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="TechnicianName">İşlemi Yapan Personel</label>
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <input asp-for="TechnicianName"
+                           type="text"
+                           placeholder="Personelin adını ve soyadını girin..." />
+                </div>
+                <span asp-validation-for="TechnicianName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="ProblemDescription">Arıza Açıklaması</label>
+                <textarea asp-for="ProblemDescription"
+                          rows="4"
+                          placeholder="Cihazın yaşadığı arızayı açıklayın..."></textarea>
+                <span asp-validation-for="ProblemDescription" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="OperationsPerformed">Yapılan İşlemler</label>
+                <textarea asp-for="OperationsPerformed"
+                          rows="4"
+                          placeholder="Cihaz üzerinde yapılan işlemler..."></textarea>
+                <span asp-validation-for="OperationsPerformed" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="Notes">Ek Notlar</label>
+                <textarea asp-for="Notes"
+                          rows="3"
+                          placeholder="Eklemek istediğiniz notlar..."></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="Index" class="btn-secondary-custom">
+                <i class="fa-solid fa-xmark"></i>
+                İptal
+            </a>
+
+            <button type="submit" class="btn-primary-custom">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Değişiklikleri Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
