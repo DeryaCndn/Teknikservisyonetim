@@ -191,8 +191,21 @@ namespace Teknikservisyonetim.Controllers
             if (device == null)
                 return NotFound();
 
+            bool hasServiceRecords = await _context.ServiceRecords
+                .AnyAsync(s => s.DeviceId == id);
+
+            if (hasServiceRecords)
+            {
+                TempData["ErrorMessage"] =
+                    "Bu cihaza ait servis kayıtları bulunduğu için cihaz silinemedi. Önce servis kayıtlarını kontrol edin.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             _context.Devices.Remove(device);
             await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Cihaz başarıyla silindi.";
 
             return RedirectToAction(nameof(Index));
         }

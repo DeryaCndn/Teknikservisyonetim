@@ -94,8 +94,21 @@ namespace Teknikservisyonetim.Controllers
             if (customer == null)
                 return NotFound();
 
+            bool hasDevices = await _context.Devices
+                .AnyAsync(d => d.CustomerId == id);
+
+            if (hasDevices)
+            {
+                TempData["ErrorMessage"] =
+                    "Bu müşteriye kayıtlı cihazlar bulunduğu için müşteri silinemedi. Önce cihaz kayıtlarını kontrol edin.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
             _context.Customers.Remove(customer);
             await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Müşteri başarıyla silindi.";
 
             return RedirectToAction(nameof(Index));
         }

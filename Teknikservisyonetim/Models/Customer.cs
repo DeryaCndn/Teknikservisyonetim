@@ -13,7 +13,7 @@ namespace Teknikservisyonetim.Models
         public string FullName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Telefon numarası zorunludur.")]
-        [RegularExpression(@"^(\+90|0)?5\d{9}$", ErrorMessage = "Geçerli bir cep telefonu numarası giriniz. Örnek: 05XXXXXXXXX")]
+        [RegularExpression(@"^(\+90\s?|0)?5(?:\s?\d){9}$", ErrorMessage = "Geçerli bir cep telefonu numarası giriniz. Örnek: 05XX XXX XX XX")]
         public string Phone { get; set; } = string.Empty;
 
         [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
