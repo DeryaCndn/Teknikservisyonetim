@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Teknikservisyonetim.Data;
 using Teknikservisyonetim.Models;
 using Teknikservisyonetim.ViewModels;
 
@@ -11,20 +12,24 @@ namespace Teknikservisyonetim.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly ApplicationDbContext _context;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            ApplicationDbContext context)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _context = context;
         }
 
+        // İlk kurulum: Yalnızca hiç hesap yoksa açılır.
         [HttpGet]
         public async Task<IActionResult> Setup()
         {
-            if (await _userManager.Users.AnyAsync(u => true))
-                return NotFound();
+            if (await _userManager.Users.AnyAsync())
+                return RedirectToAction(nameof(Login));
 
             return View();
         }
@@ -33,51 +38,66 @@ namespace Teknikservisyonetim.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Setup(AdminSetupViewModel model)
         {
-            if (await _userManager.Users.AnyAsync(u => true))
-                return NotFound();
+            if (await _userManager.Users.AnyAsync())
+                return RedirectToAction(nameof(Login));
 
             if (!ModelState.IsValid)
                 return View(model);
 
             var user = new ApplicationUser
             {
-                UserName = model.Email,
-                Email = model.Email,
-                EmailConfirmed = true
+                UserName = model.Email.Trim(),
+                Email = model.Email.Trim(),
+                PhoneNumber = model.PhoneNumber.Trim(),
+                EmailConfirmed = false,
+                PhoneNumberConfirmed = false
             };
 
             var result = await _userManager.CreateAsync(user, model.Password);
 
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                // Admin rolü henüz yoksa oluştur.
-                var roleManager = HttpContext.RequestServices
-                    .GetRequiredService<RoleManager<IdentityRole>>();
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError("", error.Description);
 
-                if (!await roleManager.RoleExistsAsync("Admin"))
-                {
-                    var roleResult = await roleManager.CreateAsync(
-                        new IdentityRole("Admin"));
-
-                    if (!roleResult.Succeeded)
-                    {
-                        foreach (var error in roleResult.Errors)
-                            ModelState.AddModelError("", error.Description);
-
-                        return View(model);
-                    }
-                }
-
-                await _userManager.AddToRoleAsync(user, "Admin");
-                await _signInManager.SignInAsync(user, false);
-
-                return RedirectToAction("Index", "Dashboard");
+                return View(model);
             }
 
-            foreach (var error in result.Errors)
-                ModelState.AddModelError("", error.Description);
+            // İlk yöneticiye Admin rolü verilir.
+            var roleManager = HttpContext.RequestServices
+                .GetRequiredService<RoleManager<IdentityRole>>();
 
-            return View(model);
+            if (!await roleManager.RoleExistsAsync("Admin"))
+            {
+                var roleResult = await roleManager.CreateAsync(
+                    new IdentityRole("Admin"));
+
+                if (!roleResult.Succeeded)
+                {
+                    await _userManager.DeleteAsync(user);
+
+                    foreach (var error in roleResult.Errors)
+                        ModelState.AddModelError("", error.Description);
+
+                    return View(model);
+                }
+            }
+
+            var addRoleResult = await _userManager.AddToRoleAsync(user, "Admin");
+
+            if (!addRoleResult.Succeeded)
+            {
+                await _userManager.DeleteAsync(user);
+
+                foreach (var error in addRoleResult.Errors)
+                    ModelState.AddModelError("", error.Description);
+
+                return View(model);
+            }
+
+            await _signInManager.SignInAsync(user, isPersistent: false);
+
+            return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpGet]
@@ -126,7 +146,7 @@ namespace Teknikservisyonetim.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpGet]

@@ -1,4 +1,5 @@
-﻿@model Teknikservisyonetim.ViewModels.LoginViewModel
+﻿```cshtml
+@model Teknikservisyonetim.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Giriş Yap";
@@ -126,9 +127,13 @@
                 background: linear-gradient(135deg, #9865c7, #7546a3);
             }
 
-        .validation-summary-errors {
+        .validation-summary-errors,
+        .field-validation-error {
             color: #ff8585;
             font-size: 13px;
+        }
+
+        .validation-summary-errors {
             margin-bottom: 15px;
         }
 
@@ -136,10 +141,20 @@
                 margin-bottom: 0;
             }
 
-        .field-validation-error {
-            color: #ff8585;
-            font-size: 12px;
+        .forgot-password {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #bd8bea;
+            text-decoration: none;
+            font-size: 13px;
+            transition: .2s;
         }
+
+            .forgot-password:hover {
+                color: #d5b2f5;
+                text-decoration: underline;
+            }
 
         .footer-text {
             text-align: center;
@@ -149,8 +164,8 @@
         }
     </style>
 </head>
-<body>
 
+<body>
     <div class="login-container">
 
         <div class="login-icon">
@@ -198,14 +213,20 @@
                 <i class="fa-solid fa-right-to-bracket me-2"></i>
                 Giriş Yap
             </button>
-
         </form>
+
+        <a asp-controller="Account"
+           asp-action="ForgotPassword"
+           class="forgot-password">
+            <i class="fa-solid fa-key me-1"></i>
+            Şifremi Unuttum
+        </a>
 
         <div class="footer-text">
             © 2026 Teknik Servis Yönetim Sistemi
         </div>
 
     </div>
-
 </body>
 </html>
+```

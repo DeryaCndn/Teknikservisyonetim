@@ -5,9 +5,13 @@ namespace Teknikservisyonetim.ViewModels
 {
     public class AdminSetupViewModel
     {
-        [Required(ErrorMessage = "E-posta zorunludur.")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta girin.")]
+        [Required(ErrorMessage = "E-posta adresi zorunludur.")]
+        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
         public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Telefon numarası zorunludur.")]
+        [Phone(ErrorMessage = "Geçerli bir telefon numarası girin.")]
+        public string PhoneNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Şifre zorunludur.")]
         [MinLength(8, ErrorMessage = "Şifre en az 8 karakter olmalıdır.")]

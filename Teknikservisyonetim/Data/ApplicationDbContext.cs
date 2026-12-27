@@ -17,5 +17,7 @@ namespace Teknikservisyonetim.Data
         public DbSet<Device> Devices { get; set; }
 
         public DbSet<ServiceRecord> ServiceRecords { get; set; }
+
+        public DbSet<PasswordResetCode> PasswordResetCodes { get; set; }
     }
 }
