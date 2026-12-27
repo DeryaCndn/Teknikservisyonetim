@@ -1,0 +1,185 @@
+﻿@model Teknikservisyonetim.ViewModels.AdminSetupViewModel
+
+@{
+    ViewData["Title"] = "Yönetici Hesabı Oluştur";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yönetici Oluştur | TeknikServis</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #0d0b12;
+            color: #eeeaf5;
+            font-family: Arial, sans-serif;
+        }
+
+        .setup-container {
+            width: 100%;
+            max-width: 440px;
+            padding: 38px;
+            background: #17131f;
+            border: 1px solid #30263e;
+            border-radius: 18px;
+            box-shadow: 0 15px 50px rgba(0,0,0,.4);
+        }
+
+        .setup-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(145,85,210,.15);
+            border: 1px solid #7045a0;
+            border-radius: 18px;
+            color: #bd8bea;
+            font-size: 27px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #91899d;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            color: #c9c0d5;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            background: #100e16;
+            border: 1px solid #393044;
+            border-radius: 9px;
+            color: white;
+            outline: none;
+            margin-bottom: 18px;
+        }
+
+            .form-control:focus {
+                border-color: #9860ca;
+                box-shadow: 0 0 0 3px rgba(152,96,202,.15);
+            }
+
+            .form-control::placeholder {
+                color: #706879;
+            }
+
+        .setup-button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg,#8050ad,#60358b);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .setup-button:hover {
+                background: linear-gradient(135deg,#9865c7,#7546a3);
+            }
+
+        .validation-summary-errors,
+        .field-validation-error {
+            color: #ff8585;
+            font-size: 12px;
+        }
+
+        .validation-summary-errors {
+            margin-bottom: 15px;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #625a6c;
+            font-size: 11px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="setup-container">
+
+        <div class="setup-icon">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+
+        <h2>Yönetici Hesabı</h2>
+        <p class="subtitle">
+            Teknik Servis Yönetim Sistemi için ilk yönetici hesabınızı oluşturun.
+        </p>
+
+        <form asp-controller="Account" asp-action="Setup" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <label asp-for="Email">E-posta adresi</label>
+            <input asp-for="Email"
+                   class="form-control"
+                   placeholder="ornek@mail.com"
+                   autocomplete="email" />
+            <span asp-validation-for="Email"></span>
+
+            <label asp-for="Password">Şifre</label>
+            <input asp-for="Password"
+                   class="form-control"
+                   placeholder="En az 8 karakter"
+                   autocomplete="new-password" />
+            <span asp-validation-for="Password"></span>
+
+            <label asp-for="ConfirmPassword">Şifre tekrarı</label>
+            <input asp-for="ConfirmPassword"
+                   class="form-control"
+                   placeholder="Şifrenizi tekrar girin"
+                   autocomplete="new-password" />
+            <span asp-validation-for="ConfirmPassword"></span>
+
+            <button type="submit" class="setup-button">
+                <i class="fa-solid fa-user-plus"></i>
+                Yönetici Hesabını Oluştur
+            </button>
+        </form>
+
+        <div class="footer-text">
+            © 2026 Teknik Servis Yönetim Sistemi
+        </div>
+
+    </div>
+
+</body>
+</html>

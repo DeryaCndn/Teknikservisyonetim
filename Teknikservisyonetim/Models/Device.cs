@@ -8,8 +8,8 @@ namespace Teknikservisyonetim.Models
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Cihaz türü zorunludur.")]
-        [StringLength(50, MinimumLength = 2, ErrorMessage = "Cihaz türü 2-50 karakter arasında olmalıdır.")]
-        [RegularExpression(@"^(?=.*\S).+$", ErrorMessage = "Cihaz türü boş bırakılamaz.")]
+        [StringLength(50, ErrorMessage = "Cihaz türü en fazla 50 karakter olabilir.")]
+        [RegularExpression(@"^(Bilgisayar|Dizüstü Bilgisayar|Yazıcı|Monitör|Tablet|Telefon|Diğer)$", ErrorMessage = "Geçerli bir cihaz türü seçiniz.")]
         public string DeviceType { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Marka zorunludur.")]

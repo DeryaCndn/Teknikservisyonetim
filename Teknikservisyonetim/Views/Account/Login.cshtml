@@ -1,0 +1,211 @@
+﻿@model Teknikservisyonetim.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giriş Yap | TeknikServis</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0d0b12;
+            color: #eeeaf5;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: #17131f;
+            border: 1px solid #30263e;
+            border-radius: 18px;
+            padding: 38px;
+            box-shadow: 0 15px 50px rgba(0,0,0,.4);
+        }
+
+        .login-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(145, 85, 210, .15);
+            border: 1px solid #7045a0;
+            border-radius: 18px;
+            color: #bd8bea;
+            font-size: 27px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #91899d;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            color: #c9c0d5;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            background: #100e16;
+            border: 1px solid #393044;
+            color: #fff;
+            border-radius: 9px;
+            padding: 12px 14px;
+        }
+
+            .form-control:focus {
+                background: #100e16;
+                color: #fff;
+                border-color: #9860ca;
+                box-shadow: 0 0 0 3px rgba(152,96,202,.15);
+            }
+
+            .form-control::placeholder {
+                color: #706879;
+            }
+
+        .remember {
+            color: #aaa1b7;
+            font-size: 13px;
+        }
+
+        .form-check-input {
+            background-color: #100e16;
+            border-color: #625570;
+        }
+
+            .form-check-input:checked {
+                background-color: #8952bd;
+                border-color: #8952bd;
+            }
+
+        .login-button {
+            width: 100%;
+            border: none;
+            border-radius: 9px;
+            padding: 13px;
+            margin-top: 22px;
+            background: linear-gradient(135deg, #8050ad, #60358b);
+            color: white;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .login-button:hover {
+                background: linear-gradient(135deg, #9865c7, #7546a3);
+            }
+
+        .validation-summary-errors {
+            color: #ff8585;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+            .validation-summary-errors ul {
+                margin-bottom: 0;
+            }
+
+        .field-validation-error {
+            color: #ff8585;
+            font-size: 12px;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #625a6c;
+            font-size: 11px;
+            margin-top: 28px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+
+        <div class="login-icon">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+        </div>
+
+        <h2>TeknikServis</h2>
+        <p class="subtitle">Yönetim sistemine hoş geldiniz</p>
+
+        <form asp-controller="Account"
+              asp-action="Login"
+              asp-route-returnUrl="@ViewData["ReturnUrl"]"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">E-posta adresi</label>
+                <input asp-for="Email"
+                       class="form-control"
+                       placeholder="ornek@mail.com"
+                       autocomplete="username" />
+                <span asp-validation-for="Email"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifre</label>
+                <input asp-for="Password"
+                       class="form-control"
+                       placeholder="Şifrenizi girin"
+                       autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+
+            <div class="form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label remember">
+                    Beni hatırla
+                </label>
+            </div>
+
+            <button type="submit" class="login-button">
+                <i class="fa-solid fa-right-to-bracket me-2"></i>
+                Giriş Yap
+            </button>
+
+        </form>
+
+        <div class="footer-text">
+            © 2026 Teknik Servis Yönetim Sistemi
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -13,6 +13,7 @@ namespace Teknikservisyonetim.Models
         public string FullName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Telefon numarası zorunludur.")]
+        [StringLength(20, ErrorMessage = "Telefon numarası en fazla 20 karakter olabilir.")]
         [RegularExpression(@"^(\+90\s?|0)?5(?:\s?\d){9}$", ErrorMessage = "Geçerli bir cep telefonu numarası giriniz. Örnek: 05XX XXX XX XX")]
         public string Phone { get; set; } = string.Empty;
 

@@ -1,8 +1,8 @@
 ﻿@{
     ViewData["Title"] = "Raporlar";
 
-    var deviceTypes = ViewBag.DeviceTypes;
-    var monthlyServices = ViewBag.MonthlyServices;
+    var deviceTypes = ViewBag.DeviceTypes as IEnumerable<dynamic>;
+    var monthlyServices = ViewBag.MonthlyServices as IEnumerable<dynamic>;
 
     string[] monthNames =
     {
@@ -19,7 +19,6 @@
 </div>
 
 <div class="report-stats">
-
     <div class="report-card">
         <span>Toplam Müşteri</span>
         <strong>@ViewBag.TotalCustomers</strong>
@@ -43,11 +42,9 @@
         <strong>@ViewBag.CompletedServices</strong>
         <i class="fa-solid fa-circle-check"></i>
     </div>
-
 </div>
 
 <div class="reports-grid">
-
     <div class="dashboard-panel">
         <div class="panel-header">
             <h2>Servis Durumları</h2>
@@ -79,7 +76,7 @@
             <h2>Cihaz Türlerine Göre Dağılım</h2>
         </div>
 
-        @if (deviceTypes != null && deviceTypes.Count > 0)
+        @if (deviceTypes != null && deviceTypes.Any())
         {
             <div class="report-list">
                 @foreach (var item in deviceTypes)
@@ -102,13 +99,13 @@
             <h2>Aylık Servis Kayıtları</h2>
         </div>
 
-        @if (monthlyServices != null && monthlyServices.Count > 0)
+        @if (monthlyServices != null && monthlyServices.Any())
         {
             <div class="report-list monthly-list">
                 @foreach (var item in monthlyServices)
                 {
                     <div class="report-list-item">
-                        <span>@monthNames[item.Month - 1] @item.Year</span>
+                        <span>@monthNames[(int)item.Month - 1] @item.Year</span>
                         <strong>@item.Count servis</strong>
                     </div>
                 }
@@ -119,5 +116,4 @@
             <p class="report-empty">Henüz servis kaydı bulunmuyor.</p>
         }
     </div>
-
 </div>
