@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Teknikservisyonetim.Data;
@@ -8,6 +7,7 @@ using Teknikservisyonetim.ViewModels;
 
 namespace Teknikservisyonetim.Controllers
 {
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public class AccountController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -48,9 +48,9 @@ namespace Teknikservisyonetim.Controllers
             {
                 UserName = model.Email.Trim(),
                 Email = model.Email.Trim(),
-                PhoneNumber = model.PhoneNumber.Trim(),
+               
                 EmailConfirmed = false,
-                PhoneNumberConfirmed = false
+               
             };
 
             var result = await _userManager.CreateAsync(user, model.Password);

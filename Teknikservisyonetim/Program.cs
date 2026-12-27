@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Teknikservisyonetim.Data;
@@ -38,6 +39,12 @@ builder.Services.AddControllersWithViews();
 // E-posta gönderimi
 builder.Services.AddScoped<EmailService>();
 
+// Giriş yapmadan hiçbir sayfa açılmasın
+builder.Services.AddAuthorization(options =>
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build());
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -52,7 +59,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
 
 app.MapControllerRoute(
     name: "default",

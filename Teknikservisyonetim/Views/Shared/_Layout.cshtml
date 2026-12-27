@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -102,6 +101,12 @@
                 </div>
 
                 <div class="topbar-right">
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0 12px 0 0">
+                        <button type="submit" class="btn-delete">
+                            <i class="fa-solid fa-right-from-bracket"></i> Çıkış
+                        </button>
+                    </form>
+
                     <button class="topbar-icon">
                         <i class="fa-regular fa-bell"></i>
                     </button>
