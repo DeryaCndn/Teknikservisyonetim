@@ -121,7 +121,7 @@ namespace Teknikservisyonetim.Controllers
             var result = await _signInManager.PasswordSignInAsync(
                 model.Email,
                 model.Password,
-                model.RememberMe,
+                isPersistent: false,
                 lockoutOnFailure: true);
 
             if (result.Succeeded)
