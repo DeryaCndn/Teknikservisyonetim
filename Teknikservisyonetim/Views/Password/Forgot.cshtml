@@ -1,0 +1,9 @@
+@model Teknikservisyonetim.ViewModels.ForgotPasswordViewModel
+@{ ViewData["Title"] = "Şifremi Unuttum"; Layout = "_AuthLayout"; }
+<form asp-action="Forgot" method="post">
+    <div asp-validation-summary="All"></div>
+    <label asp-for="Email">E-posta adresi</label>
+    <input asp-for="Email" />
+    <button type="submit" name="Method" value="Email">E-posta kodu gönder</button>
+    <button type="submit" name="Method" value="Phone">Telefon kodu gönder</button>
+</form>

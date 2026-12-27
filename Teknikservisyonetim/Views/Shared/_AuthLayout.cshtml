@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | TeknikServis</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0d0b12; color: #eeeaf5; font-family: Arial, sans-serif; }
+        .box { width: 100%; max-width: 420px; padding: 38px; background: #17131f; border: 1px solid #30263e; border-radius: 18px; }
+        h2 { text-align: center; margin-top: 0; }
+        label { display: block; margin: 14px 0 8px; font-size: 13px; color: #c9c0d5; }
+        input:not([type=hidden]) { width: 100%; padding: 12px 14px; background: #100e16; border: 1px solid #393044; border-radius: 9px; color: #fff; }
+        button { width: 100%; padding: 13px; margin-top: 16px; border: 0; border-radius: 9px; background: linear-gradient(135deg,#8050ad,#60358b); color: #fff; font-weight: 600; cursor: pointer; }
+        a { display: block; margin-top: 18px; text-align: center; color: #bd8bea; font-size: 13px; }
+        .validation-summary-errors, .field-validation-error { color: #ff8585; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>@ViewData["Title"]</h2>
+        @RenderBody()
+        <a asp-controller="Account" asp-action="Login">Giriş ekranına dön</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+@model Teknikservisyonetim.ViewModels.VerifyResetCodeViewModel
+@{ ViewData["Title"] = "Kodu Girin"; Layout = "_AuthLayout"; }
+<p>Bu e-posta kayıtlıysa 6 haneli bir kod gönderildi.</p>
+<form asp-action="Verify" method="post">
+    <div asp-validation-summary="All"></div>
+    <input type="hidden" asp-for="Email" />
+    <label asp-for="Code">Doğrulama kodu</label>
+    <input asp-for="Code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+    <button type="submit">Doğrula</button>
+</form>

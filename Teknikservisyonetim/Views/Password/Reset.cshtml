@@ -1,0 +1,11 @@
+@model Teknikservisyonetim.ViewModels.ResetPasswordViewModel
+@{ ViewData["Title"] = "Yeni Şifre"; Layout = "_AuthLayout"; }
+<form asp-action="Reset" method="post">
+    <div asp-validation-summary="All"></div>
+    <input type="hidden" asp-for="Email" />
+    <label asp-for="Password">Yeni şifre</label>
+    <input asp-for="Password" />
+    <label asp-for="ConfirmPassword">Yeni şifre tekrarı</label>
+    <input asp-for="ConfirmPassword" />
+    <button type="submit">Şifreyi değiştir</button>
+</form>

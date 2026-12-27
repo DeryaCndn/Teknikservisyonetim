@@ -1,8 +1,8 @@
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Teknikservisyonetim.Data;
 using Teknikservisyonetim.Models;
+using Teknikservisyonetim.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +34,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // MVC
 builder.Services.AddControllersWithViews();
+
+// E-posta gönderimi
+builder.Services.AddScoped<EmailService>();
 
 var app = builder.Build();
 
