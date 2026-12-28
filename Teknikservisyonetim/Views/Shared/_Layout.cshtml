@@ -2,6 +2,7 @@
     var isAdmin = User.IsInRole("Admin");
     var roleName = isAdmin ? "Yönetici" : "Personel";
 }
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -38,7 +39,7 @@
                     <span>YÖNETİM SİSTEMİ</span>
                 </div>
 
-                <button class="sidebar-toggle" id="sidebarToggle">
+                <button class="sidebar-toggle" id="sidebarToggle" type="button">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
@@ -113,13 +114,19 @@
                 </div>
 
                 <div class="topbar-right">
-                    <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0 12px 0 0">
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          style="margin:0 12px 0 0">
+
                         <button type="submit" class="btn-delete">
-                            <i class="fa-solid fa-right-from-bracket"></i> Çıkış
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Çıkış
                         </button>
                     </form>
 
-                    <button class="topbar-icon">
+                    <button class="topbar-icon" type="button">
                         <i class="fa-regular fa-bell"></i>
                     </button>
 
@@ -131,20 +138,29 @@
                             <span>@User.Identity?.Name</span>
                         </div>
                     </div>
+
                 </div>
 
             </header>
 
             <main class="page-content">
+
                 @if (TempData["ErrorMessage"] != null)
                 {
-                    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                    <div class="alert alert-danger">
+                        @TempData["ErrorMessage"]
+                    </div>
                 }
+
                 @if (TempData["SuccessMessage"] != null)
                 {
-                    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+                    <div class="alert alert-success">
+                        @TempData["SuccessMessage"]
+                    </div>
                 }
+
                 @RenderBody()
+
             </main>
 
             <footer class="app-footer">
@@ -153,7 +169,6 @@
             </footer>
 
         </div>
-
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -164,11 +179,5 @@
 
     @await RenderSectionAsync("Scripts", required: false)
 
-<script>
-    if (!sessionStorage.getItem("oturum")) {
-        document.body.style.display = "none";
-        document.querySelector('form[action="/Account/Logout"]').submit();
-    }
-</script>
 </body>
 </html>

@@ -11,16 +11,18 @@ namespace Teknikservisyonetim.Controllers
     public class ServiceRecordsController : Controller
     {
         private readonly ApplicationDbContext _context;
-
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public ServiceRecordsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        private const decimal ExtraRate = 20m;
+
+        public ServiceRecordsController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _userManager = userManager;
         }
 
-        // Servis kayıtlarını listele, ara ve filtrele
         public async Task<IActionResult> Index(
             string? search,
             string? status,
@@ -38,7 +40,6 @@ namespace Teknikservisyonetim.Controllers
             {
                 search = search.Trim();
 
-                // "SRV-0008" veya "#SRV-0008" yazılırsa doğrudan o kaydı bul
                 var number = System.Text.RegularExpressions.Regex.Match(
                     search, @"^#?[Ss][Rr][Vv]-?(\d{1,9})$");
 
@@ -48,46 +49,40 @@ namespace Teknikservisyonetim.Controllers
                     query = query.Where(s => s.Id == serviceId);
                 }
                 else
-                query = query.Where(s =>
-                    (s.Device != null &&
-                     (
-                         s.Device.Brand.Contains(search) ||
-                         s.Device.Model.Contains(search) ||
-                         (s.Device.Customer != null &&
-                          s.Device.Customer.FullName.Contains(search))
-                     )) ||
-                    s.ProblemDescription.Contains(search) ||
-                    s.TechnicianName.Contains(search));
+                {
+                    query = query.Where(s =>
+                        (s.Device != null &&
+                        (
+                            s.Device.Brand.Contains(search) ||
+                            s.Device.Model.Contains(search) ||
+                            (s.Device.Customer != null &&
+                             s.Device.Customer.FullName.Contains(search))
+                        )) ||
+                        s.ProblemDescription.Contains(search) ||
+                        s.TechnicianName.Contains(search));
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(status))
-            {
                 query = query.Where(s => s.Status == status);
-            }
 
             if (startDate.HasValue)
-            {
-                query = query.Where(s =>
-                    s.CreatedAt >= startDate.Value.Date);
-            }
+                query = query.Where(s => s.CreatedAt >= startDate.Value.Date);
 
             if (endDate.HasValue)
             {
                 var endExclusive = endDate.Value.Date.AddDays(1);
-
-                query = query.Where(s =>
-                    s.CreatedAt < endExclusive);
+                query = query.Where(s => s.CreatedAt < endExclusive);
             }
 
             var records = await query
                 .OrderByDescending(s => s.CreatedAt)
                 .ToListAsync();
 
-            // Ödeme durumu hesaplanan bir alan olduğu için liste alındıktan sonra süzülür
             if (!string.IsNullOrWhiteSpace(payment))
-            {
-                records = records.Where(s => s.PaymentStatus == payment).ToList();
-            }
+                records = records
+                    .Where(s => s.PaymentStatus == payment)
+                    .ToList();
 
             ViewBag.Payment = payment;
             ViewBag.Search = search;
@@ -98,7 +93,6 @@ namespace Teknikservisyonetim.Controllers
             return View(records);
         }
 
-        // Servis kaydı detay sayfası
         public async Task<IActionResult> Details(int id)
         {
             var record = await _context.ServiceRecords
@@ -113,15 +107,14 @@ namespace Teknikservisyonetim.Controllers
             return View(record);
         }
 
-        // Yeni servis kaydı sayfası
         public async Task<IActionResult> Create()
         {
             await LoadDevices();
             await LoadPersonnel();
+
             return View(new ServiceRecordViewModel());
         }
 
-        // Yeni servis kaydını oluştur
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ServiceRecordViewModel record)
@@ -132,6 +125,7 @@ namespace Teknikservisyonetim.Controllers
             {
                 await LoadDevices(record.DeviceId);
                 await LoadPersonnel(record.TechnicianName);
+
                 return View(record);
             }
 
@@ -157,7 +151,6 @@ namespace Teknikservisyonetim.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Servis kaydı düzenleme sayfası
         public async Task<IActionResult> Edit(int id)
         {
             var record = await _context.ServiceRecords.FindAsync(id);
@@ -184,10 +177,11 @@ namespace Teknikservisyonetim.Controllers
             return View(model);
         }
 
-        // Servis kaydını güncelle
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ServiceRecordViewModel record)
+        public async Task<IActionResult> Edit(
+            int id,
+            ServiceRecordViewModel record)
         {
             if (id != record.Id)
                 return NotFound();
@@ -198,10 +192,12 @@ namespace Teknikservisyonetim.Controllers
             {
                 await LoadDevices(record.DeviceId);
                 await LoadPersonnel(record.TechnicianName);
+
                 return View(record);
             }
 
-            var existingRecord = await _context.ServiceRecords.FindAsync(id);
+            var existingRecord =
+                await _context.ServiceRecords.FindAsync(id);
 
             if (existingRecord == null)
                 return NotFound();
@@ -225,7 +221,6 @@ namespace Teknikservisyonetim.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Servis kaydını sil
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
@@ -241,10 +236,14 @@ namespace Teknikservisyonetim.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Ödeme al (kapora veya kalan tutar)
+        // Ödeme alma
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddPayment(int id, string? amount, string? method)
+        public async Task<IActionResult> AddPayment(
+            int id,
+            string? amount,
+            string? method,
+            bool invoiceIssued = false)
         {
             var record = await _context.ServiceRecords
                 .Include(s => s.Payments)
@@ -254,46 +253,83 @@ namespace Teknikservisyonetim.Controllers
                 return NotFound();
 
             if (!Money.TryParse(amount, out var value) || value <= 0)
-                TempData["ErrorMessage"] = "Geçerli bir tutar girin. " + Money.PatternError;
+            {
+                TempData["ErrorMessage"] =
+                    "Geçerli bir tutar girin. " + Money.PatternError;
+            }
             else if (!Money.Methods.Contains(method))
+            {
                 TempData["ErrorMessage"] = "Ödeme yöntemi seçin.";
+            }
             else if (value > record.Remaining)
-                TempData["ErrorMessage"] = $"Tutar, kalan borçtan ({Money.Format(record.Remaining)}) fazla olamaz.";
+            {
+                TempData["ErrorMessage"] =
+                    $"Tutar, kalan servis bedelinden ({Money.Format(record.Remaining)}) fazla olamaz.";
+            }
             else
             {
+                decimal taxRate = 0m;
+
+                bool applyExtra =
+                    method == "Kredi Kartı" ||
+                    (method == "Nakit" && invoiceIssued);
+
+                if (applyExtra)
+                    taxRate = ExtraRate;
+
+                decimal taxAmount = Math.Round(
+                    value * taxRate / 100m,
+                    2,
+                    MidpointRounding.AwayFromZero);
+
+                decimal grossAmount = value + taxAmount;
+
                 var user = await _userManager.GetUserAsync(User);
 
-                _context.Payments.Add(new Payment
+                var newPayment = new Payment
                 {
                     ServiceRecordId = record.Id,
-                    Amount = value,
+                    Amount = grossAmount,
+                    TaxAmount = taxAmount,
+                    TaxRate = taxRate,
                     Method = method!,
+                    InvoiceIssued = invoiceIssued,
                     PaidAt = DateTime.Now,
                     ReceivedBy = string.IsNullOrWhiteSpace(user?.FullName)
                         ? user?.Email ?? string.Empty
                         : user.FullName
-                });
+                };
+
+                _context.Payments.Add(newPayment);
 
                 await _context.SaveChangesAsync();
-                TempData["SuccessMessage"] = $"{Money.Format(value)} ödeme kaydedildi.";
+
+                TempData["SuccessMessage"] =
+                    $"{Money.Format(grossAmount)} tahsil edildi. " +
+                    $"Servis bedeli: {Money.Format(value)}, " +
+                    $"ek tutar: {Money.Format(taxAmount)}.";
             }
 
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        // Yanlış girilen ödemeyi sil
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeletePayment(int id, int paymentId)
+        public async Task<IActionResult> DeletePayment(
+            int id,
+            int paymentId)
         {
             var payment = await _context.Payments
-                .FirstOrDefaultAsync(p => p.Id == paymentId && p.ServiceRecordId == id);
+                .FirstOrDefaultAsync(p =>
+                    p.Id == paymentId &&
+                    p.ServiceRecordId == id);
 
             if (payment == null)
                 return NotFound();
 
             _context.Payments.Remove(payment);
             await _context.SaveChangesAsync();
+
             TempData["SuccessMessage"] = "Ödeme kaydı silindi.";
 
             return RedirectToAction(nameof(Details), new { id });
@@ -305,24 +341,24 @@ namespace Teknikservisyonetim.Controllers
             return value;
         }
 
-        // Servis kaydı doğrulama
-        private async Task ValidateRecord(ServiceRecordViewModel record)
+        private async Task ValidateRecord(
+            ServiceRecordViewModel record)
         {
-            // Toplam ücret, alınmış ödemeden az olamaz
             if (record.Id > 0 &&
                 Money.TryParse(record.LaborFee, out var labor) &&
                 Money.TryParse(record.PartsFee, out var parts))
             {
-                var paid = (await _context.Payments
+                var payments = await _context.Payments
                     .Where(p => p.ServiceRecordId == record.Id)
-                    .ToListAsync())
-                    .Sum(p => p.Amount);
+                    .ToListAsync();
+
+                var paid = payments.Sum(p => p.NetAmount);
 
                 if (labor + parts < paid)
                 {
                     ModelState.AddModelError(
                         nameof(record.LaborFee),
-                        $"Toplam ücret, alınan ödemeden ({Money.Format(paid)}) az olamaz.");
+                        $"Toplam ücret, alınan servis bedelinden ({Money.Format(paid)}) az olamaz.");
                 }
             }
 
@@ -330,8 +366,7 @@ namespace Teknikservisyonetim.Controllers
             {
                 ModelState.AddModelError(
                     nameof(record.DeviceId),
-                    "Lütfen bir cihaz seçin."
-                );
+                    "Lütfen bir cihaz seçin.");
             }
             else
             {
@@ -342,20 +377,20 @@ namespace Teknikservisyonetim.Controllers
                 {
                     ModelState.AddModelError(
                         nameof(record.DeviceId),
-                        "Seçilen cihaz bulunamadı."
-                    );
+                        "Seçilen cihaz bulunamadı.");
                 }
             }
 
-            // Personel listeden seçilmeli (eski kayıttaki isim korunabilir)
-            var existing = record.Id > 0 ? await _context.ServiceRecords.FindAsync(record.Id) : null;
+            var existing = record.Id > 0
+                ? await _context.ServiceRecords.FindAsync(record.Id)
+                : null;
+
             if (record.TechnicianName != existing?.TechnicianName &&
                 !(await PersonnelNames()).Contains(record.TechnicianName))
             {
                 ModelState.AddModelError(
                     nameof(record.TechnicianName),
-                    "Lütfen listeden bir personel seçin."
-                );
+                    "Lütfen listeden bir personel seçin.");
             }
 
             var allowedStatuses = new[]
@@ -369,12 +404,10 @@ namespace Teknikservisyonetim.Controllers
             {
                 ModelState.AddModelError(
                     nameof(record.Status),
-                    "Geçersiz servis durumu."
-                );
+                    "Geçersiz servis durumu.");
             }
         }
 
-        // Ad soyadı olan personeller
         private async Task<List<string>> PersonnelNames()
         {
             var users = await _userManager.GetUsersInRoleAsync("Personel");
@@ -391,13 +424,15 @@ namespace Teknikservisyonetim.Controllers
         {
             var names = await PersonnelNames();
 
-            if (!string.IsNullOrWhiteSpace(selected) && !names.Contains(selected))
+            if (!string.IsNullOrWhiteSpace(selected) &&
+                !names.Contains(selected))
+            {
                 names.Add(selected);
+            }
 
             ViewBag.Personnel = new SelectList(names, selected);
         }
 
-        // Cihaz listesini yükle
         private async Task LoadDevices(int? selectedId = null)
         {
             var devices = await _context.Devices
@@ -409,7 +444,8 @@ namespace Teknikservisyonetim.Controllers
                 devices.Select(d => new
                 {
                     d.Id,
-                    DisplayName = $"{d.Brand} {d.Model} - {d.Customer!.FullName}"
+                    DisplayName =
+                        $"{d.Brand} {d.Model} - {d.Customer!.FullName}"
                 }),
                 "Id",
                 "DisplayName",

@@ -41,13 +41,10 @@
                 <h2>#@Model.ServiceNo</h2>
             </div>
 
-            <span class="status-badge @statusClass">
-                @Model.Status
-            </span>
+            <span class="status-badge @statusClass">@Model.Status</span>
         </div>
 
         <div class="detail-grid">
-
             <div class="detail-item">
                 <span>Kayıt Tarihi</span>
                 <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>
@@ -66,11 +63,10 @@
                 <span><i class="fa-solid fa-user-gear"></i> İşlemi Yapan Personel</span>
                 <strong>
                     @(string.IsNullOrWhiteSpace(Model.TechnicianName)
-                    ? "Belirtilmemiş"
-                    : Model.TechnicianName)
+                        ? "Belirtilmemiş"
+                        : Model.TechnicianName)
                 </strong>
             </div>
-
         </div>
     </section>
 
@@ -90,15 +86,15 @@
                 <strong>@Money.Format(Model.PartsFee)</strong>
             </div>
             <div>
-                <span>Toplam</span>
+                <span>Toplam Servis Bedeli</span>
                 <strong>@Money.Format(Model.TotalFee)</strong>
             </div>
             <div>
-                <span>Ödenen</span>
+                <span>Ödenen Servis Bedeli</span>
                 <strong class="money-paid">@Money.Format(Model.PaidAmount)</strong>
             </div>
             <div>
-                <span>Kalan</span>
+                <span>Kalan Servis Bedeli</span>
                 <strong class="money-remaining">@Money.Format(Model.Remaining)</strong>
             </div>
         </div>
@@ -112,12 +108,18 @@
         }
         else if (Model.Remaining > 0)
         {
-            <form asp-action="AddPayment" asp-route-id="@Model.Id" method="post" class="payment-form">
+            <form asp-action="AddPayment" asp-route-id="@Model.Id"
+                  method="post" class="payment-form" id="paymentForm">
+
+                @Html.AntiForgeryToken()
+
                 <div>
-                    <label for="amount">Alınan Tutar (₺)</label>
-                    <input id="amount" name="amount" inputmode="decimal" autocomplete="off" required
+                    <label for="amount">Alınacak Servis Bedeli (₺)</label>
+                    <input id="amount" name="amount" type="text"
+                           inputmode="decimal" autocomplete="off" required
                            value="@Money.ForInput(Model.Remaining)" />
                 </div>
+
                 <div>
                     <label for="method">Ödeme Yöntemi</label>
                     <select id="method" name="method" required>
@@ -128,6 +130,25 @@
                         }
                     </select>
                 </div>
+
+                <div id="invoiceOption" style="display:none;">
+                    <label>
+                        <input type="checkbox" id="invoiceIssued" name="invoiceIssued" value="true" />
+                        Fatura düzenlensin
+                    </label>
+                </div>
+
+                <div class="payment-calculation">
+                    <div>
+                        <span>Ek tutar (%20)</span>
+                        <strong id="extraAmount">0,00 ₺</strong>
+                    </div>
+                    <div>
+                        <span>Tahsil edilecek toplam</span>
+                        <strong id="grossAmount">0,00 ₺</strong>
+                    </div>
+                </div>
+
                 <button type="submit" class="btn-primary-custom">
                     <i class="fa-solid fa-money-bill-wave"></i>
                     Ödeme Al
@@ -142,8 +163,11 @@
                     <thead>
                         <tr>
                             <th>Tarih</th>
-                            <th>Tutar</th>
+                            <th>Servis Bedeli</th>
+                            <th>Ek Tutar</th>
+                            <th>Tahsil Edilen</th>
                             <th>Yöntem</th>
+                            <th>Fatura</th>
                             <th>Tahsil Eden</th>
                             <th></th>
                         </tr>
@@ -153,14 +177,22 @@
                         {
                             <tr>
                                 <td>@p.PaidAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@Money.Format(p.NetAmount)</td>
+                                <td>@Money.Format(p.TaxAmount)</td>
                                 <td>@Money.Format(p.Amount)</td>
                                 <td>@p.Method</td>
+                                <td>@(p.InvoiceIssued ? "Evet" : "Hayır")</td>
                                 <td>@p.ReceivedBy</td>
                                 <td>
-                                    <form asp-action="DeletePayment" asp-route-id="@Model.Id" method="post"
-                                          class="action-buttons"
+                                    <form asp-action="DeletePayment"
+                                          asp-route-id="@Model.Id"
+                                          method="post" class="action-buttons"
                                           onsubmit="return confirm('Bu ödeme kaydını silmek istediğinize emin misiniz?');">
+
+                                        @Html.AntiForgeryToken()
+
                                         <input type="hidden" name="paymentId" value="@p.Id" />
+
                                         <button type="submit" class="btn-delete" title="Ödemeyi sil">
                                             <i class="fa-solid fa-trash"></i> Sil
                                         </button>
@@ -242,13 +274,26 @@
 
         <div class="detail-description">
             <span>Yapılan İşlemler</span>
-            <p>@(string.IsNullOrWhiteSpace(Model.OperationsPerformed) ? "Henüz işlem bilgisi girilmemiş." : Model.OperationsPerformed)</p>
+            <p>
+                @(string.IsNullOrWhiteSpace(Model.OperationsPerformed)
+                    ? "Henüz işlem bilgisi girilmemiş."
+                    : Model.OperationsPerformed)
+            </p>
         </div>
 
         <div class="detail-description">
             <span>Ek Notlar</span>
-            <p>@(string.IsNullOrWhiteSpace(Model.Notes) ? "Ek not bulunmuyor." : Model.Notes)</p>
+            <p>
+                @(string.IsNullOrWhiteSpace(Model.Notes)
+                    ? "Ek not bulunmuyor."
+                    : Model.Notes)
+            </p>
         </div>
     </section>
 
 </div>
+
+
+@section Scripts {
+    <script src="~/js/service-payment.js" asp-append-version="true"></script>
+}

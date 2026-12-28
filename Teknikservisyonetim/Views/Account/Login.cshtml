@@ -95,21 +95,6 @@
                 color: #706879;
             }
 
-        .remember {
-            color: #aaa1b7;
-            font-size: 13px;
-        }
-
-        .form-check-input {
-            background-color: #100e16;
-            border-color: #625570;
-        }
-
-            .form-check-input:checked {
-                background-color: #8952bd;
-                border-color: #8952bd;
-            }
-
         .login-button {
             width: 100%;
             border: none;
@@ -161,12 +146,42 @@
             font-size: 11px;
             margin-top: 28px;
         }
-        .login-type { display: flex; gap: 8px; margin-bottom: 20px; }
-        .login-type label { flex: 1; cursor: pointer; }
-        .login-type input { position: absolute; opacity: 0; }
-        .login-type span { display: block; text-align: center; padding: 10px; border: 1px solid #393044; border-radius: 9px; font-size: 13px; color: #aaa1b7; }
-        .login-type input:checked + span { background: #60358b; border-color: #9860ca; color: #fff; }
-        .login-type input:focus-visible + span { outline: 2px solid #d5b2f5; }
+
+        .login-type {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+            .login-type label {
+                flex: 1;
+                cursor: pointer;
+            }
+
+            .login-type input {
+                position: absolute;
+                opacity: 0;
+            }
+
+            .login-type span {
+                display: block;
+                text-align: center;
+                padding: 10px;
+                border: 1px solid #393044;
+                border-radius: 9px;
+                font-size: 13px;
+                color: #aaa1b7;
+            }
+
+            .login-type input:checked + span {
+                background: #60358b;
+                border-color: #9860ca;
+                color: #fff;
+            }
+
+            .login-type input:focus-visible + span {
+                outline: 2px solid #d5b2f5;
+            }
     </style>
 </head>
 
@@ -190,8 +205,15 @@
             <div asp-validation-summary="ModelOnly"></div>
 
             <div class="login-type">
-                <label><input type="radio" asp-for="LoginType" value="Personel" /><span>Personel Girişi</span></label>
-                <label><input type="radio" asp-for="LoginType" value="Admin" /><span>Yönetici Girişi</span></label>
+                <label>
+                    <input type="radio" asp-for="LoginType" value="Personel" />
+                    <span>Personel Girişi</span>
+                </label>
+
+                <label>
+                    <input type="radio" asp-for="LoginType" value="Admin" />
+                    <span>Yönetici Girişi</span>
+                </label>
             </div>
 
             <div class="mb-3">
@@ -230,8 +252,15 @@
         </div>
 
     </div>
-<script>
-    document.querySelector("form").addEventListener("submit", () => sessionStorage.setItem("oturum", "1"));
-</script>
+
+    <script>
+        const loginForm = document.querySelector("form");
+
+        if (loginForm !== null) {
+            loginForm.addEventListener("submit", () => {
+                sessionStorage.setItem("oturum", "1");
+            });
+        }
+    </script>
 </body>
 </html>

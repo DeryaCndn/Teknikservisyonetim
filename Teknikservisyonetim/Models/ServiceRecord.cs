@@ -48,15 +48,16 @@ namespace Teknikservisyonetim.Models
 
         public List<Payment> Payments { get; set; } = new();
 
-        // Aşağıdakiler veritabanında tutulmaz, her seferinde hesaplanır
+        // Veritabanında tutulmayan hesaplanan alanlar
         [NotMapped]
         public string ServiceNo => $"SRV-{Id:D4}";
 
         [NotMapped]
         public decimal TotalFee => LaborFee + PartsFee;
 
+        // Ek tutar hariç tahsil edilen servis bedeli
         [NotMapped]
-        public decimal PaidAmount => Payments.Sum(p => p.Amount);
+        public decimal PaidAmount => Payments.Sum(p => p.NetAmount);
 
         [NotMapped]
         public decimal Remaining => Math.Max(TotalFee - PaidAmount, 0);
