@@ -111,3 +111,7 @@
     color: #c5a2fa;
     text-decoration: none;
 }
+
+.report-card span {
+    padding-right: 34px;
+}

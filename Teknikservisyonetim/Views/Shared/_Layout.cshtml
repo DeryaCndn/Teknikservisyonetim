@@ -53,8 +53,6 @@
                     <span>Kontrol Paneli</span>
                 </a>
 
-                <span class="menu-title">YÖNETİM</span>
-
                 <a asp-controller="Customers" asp-action="Index" class="menu-item">
                     <i class="fa-solid fa-users"></i>
                     <span>Müşteriler</span>
@@ -70,25 +68,30 @@
                     <span>Servis Kayıtları</span>
                 </a>
 
+                <a asp-controller="ExternalServices" asp-action="Index" class="menu-item">
+                    <i class="fa-solid fa-truck-arrow-right"></i>
+                    <span>Dış Servis</span>
+                </a>
+
                 @if (isAdmin)
                 {
+                    <span class="menu-title">YÖNETİM</span>
+
                     <a asp-controller="Personnel" asp-action="Index" class="menu-item">
                         <i class="fa-solid fa-user-plus"></i>
                         <span>Personel Ekle</span>
                     </a>
+
+                    <a asp-controller="Reports" asp-action="Index" class="menu-item">
+                        <i class="fa-solid fa-chart-column"></i>
+                        <span>Raporlar</span>
+                    </a>
+
+                    <a asp-controller="Settings" asp-action="Index" class="menu-item">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Ayarlar</span>
+                    </a>
                 }
-
-                <span class="menu-title">DİĞER</span>
-
-                <a asp-controller="Reports" asp-action="Index" class="menu-item">
-                    <i class="fa-solid fa-chart-column"></i>
-                    <span>Raporlar</span>
-                </a>
-
-                <a asp-controller="Settings" asp-action="Index" class="menu-item">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Ayarlar</span>
-                </a>
 
             </div>
 

@@ -761,3 +761,57 @@
         grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     }
 }
+
+/* DIŞ SERVİS */
+
+.external-form {
+    margin-bottom: 24px;
+}
+
+.external-form input,
+.external-form select,
+.return-box input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    background: #201f29;
+    border: 1px solid #383544;
+    border-radius: 8px;
+    color: #eeeaf7;
+    color-scheme: dark;
+}
+
+.return-box {
+    margin-bottom: 8px;
+}
+
+    .return-box summary {
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .return-box form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 190px;
+        margin-top: 10px;
+    }
+
+    .return-box label {
+        color: #a9a5b7;
+        font-size: 12px;
+    }
+
+.external-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 14px 0 0;
+    padding: 10px 13px;
+    background: rgba(91, 151, 235, 0.1);
+    border: 1px solid rgba(91, 151, 235, 0.25);
+    border-radius: 8px;
+    color: #a9cbf7;
+    font-size: 13px;
+}

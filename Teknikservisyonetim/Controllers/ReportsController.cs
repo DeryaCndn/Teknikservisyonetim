@@ -1,10 +1,13 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Teknikservisyonetim.Data;
+using Teknikservisyonetim.Models;
 
 namespace Teknikservisyonetim.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class ReportsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -39,21 +42,16 @@ namespace Teknikservisyonetim.Controllers
                 .OrderByDescending(x => x.Count)
                 .ToListAsync();
 
-            ViewBag.MonthlyServices = await _context.ServiceRecords
-                .GroupBy(s => new
-                {
-                    s.CreatedAt.Year,
-                    s.CreatedAt.Month
-                })
-                .Select(g => new
-                {
-                    Year = g.Key.Year,
-                    Month = g.Key.Month,
-                    Count = g.Count()
-                })
-                .OrderBy(x => x.Year)
-                .ThenBy(x => x.Month)
+            // Dış servis bilgileri (aynı cihaz iki kez gitse de bir kez sayılır)
+            var external = await _context.ExternalServices
+                .Include(e => e.ServiceRecord)
                 .ToListAsync();
+
+            ViewBag.ExternalDevices = external
+                .Select(e => e.ServiceRecord!.DeviceId)
+                .Distinct()
+                .Count();
+            ViewBag.ExternalAway = external.Count(e => e.ReturnedAt == null);
 
             // Gelir bilgileri
             var records = await _context.ServiceRecords
@@ -73,6 +71,28 @@ namespace Teknikservisyonetim.Controllers
                 .Where(s => s.Remaining > 0)
                 .OrderBy(s => s.CreatedAt)
                 .ToList();
+
+            // Aylık rapor
+            static DateTime Month(DateTime d) => new(d.Year, d.Month, 1);
+
+            var months = records.Select(s => Month(s.CreatedAt))
+                .Concat(records.Where(s => s.CompletedAt.HasValue).Select(s => Month(s.CompletedAt!.Value)))
+                .Concat(external.Select(e => Month(e.SentAt)))
+                .Concat(external.Where(e => e.ReturnedAt.HasValue).Select(e => Month(e.ReturnedAt!.Value)))
+                .Concat(payments.Select(p => Month(p.PaidAt)))
+                .Distinct()
+                .OrderByDescending(m => m);
+
+            ViewBag.MonthlyReport = months.Select(m => new MonthlyReportRow
+            {
+                Month = m,
+                NewServices = records.Count(s => Month(s.CreatedAt) == m),
+                Completed = records.Count(s => s.CompletedAt.HasValue && Month(s.CompletedAt.Value) == m),
+                External = external.Count(e => Month(e.SentAt) == m),
+                Income = payments.Where(p => Month(p.PaidAt) == m).Sum(p => p.NetAmount),
+                // Dış servise ödenen, cihazın döndüğü aya (dönmediyse gönderildiği aya) yazılır
+                ExternalCost = external.Where(e => Month(e.ReturnedAt ?? e.SentAt) == m).Sum(e => e.Cost)
+            }).ToList();
 
             return View();
         }

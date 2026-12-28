@@ -4,7 +4,7 @@
     ViewData["Title"] = "Raporlar";
 
     var deviceTypes = ViewBag.DeviceTypes as IEnumerable<dynamic>;
-    var monthlyServices = ViewBag.MonthlyServices as IEnumerable<dynamic>;
+    var monthly = (List<MonthlyReportRow>)ViewBag.MonthlyReport;
 
     string[] monthNames =
     {
@@ -43,6 +43,20 @@
         <span>Tamamlanan Servis</span>
         <strong>@ViewBag.CompletedServices</strong>
         <i class="fa-solid fa-circle-check"></i>
+    </div>
+</div>
+
+<div class="report-stats">
+    <div class="report-card">
+        <span>Dış Servise Gönderilen Cihaz</span>
+        <strong>@ViewBag.ExternalDevices</strong>
+        <i class="fa-solid fa-truck-arrow-right"></i>
+    </div>
+
+    <div class="report-card">
+        <span>Şu An Dış Serviste</span>
+        <strong>@ViewBag.ExternalAway</strong>
+        <i class="fa-solid fa-clock"></i>
     </div>
 </div>
 
@@ -143,24 +157,45 @@
 
     <div class="dashboard-panel full-width">
         <div class="panel-header">
-            <h2>Aylık Servis Kayıtları</h2>
+            <h2>Aylık Rapor</h2>
         </div>
 
-        @if (monthlyServices != null && monthlyServices.Any())
+        @if (monthly.Count > 0)
         {
-            <div class="report-list monthly-list">
-                @foreach (var item in monthlyServices)
-                {
-                    <div class="report-list-item">
-                        <span>@monthNames[(int)item.Month - 1] @item.Year</span>
-                        <strong>@item.Count servis</strong>
-                    </div>
-                }
+            <div class="table-responsive">
+                <table class="service-table record-table">
+                    <thead>
+                        <tr>
+                            <th>Ay</th>
+                            <th>Yeni Servis</th>
+                            <th>Tamamlanan</th>
+                            <th>Dış Servis</th>
+                            <th>Kazanılan</th>
+                            <th>Dış Servise Ödenen</th>
+                            <th>Kalan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in monthly)
+                        {
+                            <tr>
+                                <td class="nowrap"><strong>@monthNames[row.Month.Month - 1] @row.Month.Year</strong></td>
+                                <td>@row.NewServices</td>
+                                <td>@row.Completed</td>
+                                <td>@row.External</td>
+                                <td class="nowrap">@Money.Format(row.Income)</td>
+                                <td class="nowrap">@Money.Format(row.ExternalCost)</td>
+                                <td class="nowrap"><strong>@Money.Format(row.Balance)</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
+            <p class="report-empty">Kazanılan tutarlar KDV hariçtir. Kalan = Kazanılan - Dış Servise Ödenen.</p>
         }
         else
         {
-            <p class="report-empty">Henüz servis kaydı bulunmuyor.</p>
+            <p class="report-empty">Henüz kayıt bulunmuyor.</p>
         }
     </div>
 </div>

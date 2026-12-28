@@ -106,7 +106,34 @@ namespace Teknikservisyonetim.Controllers
             if (record == null)
                 return NotFound();
 
+            ViewBag.ExternalServices = await _context.ExternalServices
+                .Where(e => e.ServiceRecordId == id)
+                .OrderBy(e => e.SentAt)
+                .ToListAsync();
+
             return View(record);
+        }
+
+        // Servis formu yazdırma sayfası
+        public async Task<IActionResult> Print(int id)
+        {
+            var record = await _context.ServiceRecords
+                .AsNoTracking()
+                .Include(s => s.Device)
+                .ThenInclude(d => d!.Customer)
+                .Include(s => s.Payments)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (record == null)
+                return NotFound();
+
+            ViewBag.ExternalServices = await _context.ExternalServices
+                .AsNoTracking()
+                .Where(e => e.ServiceRecordId == id)
+                .OrderBy(e => e.SentAt)
+                .ToListAsync();
+
+            return View("Print", record);
         }
 
         // Yeni servis formu: cihaz oluşturulduysa ID üzerinden otomatik seçer.
@@ -437,7 +464,6 @@ namespace Teknikservisyonetim.Controllers
                 ? await _context.ServiceRecords.FindAsync(record.Id)
                 : null;
 
-            // "Bekleniyor" seçeneği geçerli bir personel atama durumudur.
             if (record.TechnicianName != existing?.TechnicianName &&
                 record.TechnicianName != "Bekleniyor" &&
                 !(await PersonnelNames()).Contains(record.TechnicianName))

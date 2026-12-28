@@ -1,0 +1,199 @@
+﻿@model Teknikservisyonetim.Models.ExternalServiceViewModel
+@using Teknikservisyonetim.Models
+
+@{
+    ViewData["Title"] = "Dış Servis";
+    var items = (List<ExternalService>)ViewBag.Items;
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Dış Servis</h1>
+        <p>Anlaşmalı servise gönderilen cihazları takip edin. Şu an dışarıda: @ViewBag.AwayCount</p>
+    </div>
+</div>
+
+<div class="dashboard-panel form-panel external-form">
+    <div class="panel-header">
+        <div>
+            <h3><i class="fa-solid fa-truck-arrow-right"></i> Cihazı Dış Servise Gönder</h3>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label asp-for="ServiceRecordId">Servis Kaydı</label>
+                <select asp-for="ServiceRecordId" asp-items="ViewBag.Records">
+                    <option value="0">Servis kaydı seçin</option>
+                </select>
+                <span asp-validation-for="ServiceRecordId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CompanyName">Gönderilen Servis</label>
+                <input asp-for="CompanyName" list="companies" autocomplete="off" />
+                <datalist id="companies">
+                    @foreach (var name in (List<string>)ViewBag.Companies)
+                    {
+                        <option value="@name"></option>
+                    }
+                </datalist>
+                <span asp-validation-for="CompanyName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CompanyPhone">Servis Telefonu (isteğe bağlı)</label>
+                <input asp-for="CompanyPhone" autocomplete="off" />
+                <span asp-validation-for="CompanyPhone" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SentAt">Gönderim Tarihi</label>
+                <input asp-for="SentAt" type="date" max="@today" />
+                <span asp-validation-for="SentAt" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Cost">Servise Ödenen Ücret (₺)</label>
+                <input asp-for="Cost" inputmode="decimal" autocomplete="off" placeholder="Belli değilse boş bırakın" />
+                <span asp-validation-for="Cost" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="Reason">Gönderme Nedeni</label>
+                <textarea asp-for="Reason" rows="3" placeholder="Örnek: Anakart onarımı gerekiyor"></textarea>
+                <span asp-validation-for="Reason" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-custom">
+                <i class="fa-solid fa-paper-plane"></i>
+                Gönderildi Olarak Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="dashboard-panel">
+    <div class="panel-header">
+        <div>
+            <h3><i class="fa-solid fa-list"></i> Dış Servis Kayıtları</h3>
+            <p>Listelenen: @items.Count</p>
+        </div>
+
+        <div class="action-buttons">
+            <a asp-action="Index" class="btn-edit">Tümü</a>
+            <a asp-action="Index" asp-route-state="away" class="btn-edit">Dış Serviste</a>
+            <a asp-action="Index" asp-route-state="returned" class="btn-edit">Geri Gelen</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="service-table record-table">
+            <thead>
+                <tr>
+                    <th>Kayıt / Cihaz</th>
+                    <th>Gönderilen Servis</th>
+                    <th>Neden / Sonuç</th>
+                    <th>Tarihler</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items)
+                {
+                    var record = item.ServiceRecord;
+
+                    <tr>
+                        <td>
+                            <a asp-controller="ServiceRecords" asp-action="Details" asp-route-id="@item.ServiceRecordId">
+                                <strong>#@record?.ServiceNo</strong>
+                            </a>
+                            <small>@record?.Device?.Brand @record?.Device?.Model</small>
+                            <small>@record?.Device?.Customer?.FullName</small>
+                        </td>
+                        <td>
+                            @item.CompanyName
+                            <small>@item.CompanyPhone</small>
+                        </td>
+                        <td>
+                            @item.Reason
+                            @if (!string.IsNullOrWhiteSpace(item.ResultNote))
+                            {
+                                <small>Sonuç: @item.ResultNote</small>
+                            }
+                        </td>
+                        <td class="nowrap">
+                            Gidiş: @item.SentAt.ToString("dd.MM.yyyy")
+                            @if (item.IsReturned)
+                            {
+                                <small>Dönüş: @item.ReturnedAt!.Value.ToString("dd.MM.yyyy")</small>
+                            }
+                            @if (item.IsReturned || item.Cost > 0)
+                            {
+                                <small>Ücret: @Money.Format(item.Cost)</small>
+                            }
+                        </td>
+                        <td class="nowrap">
+                            @if (item.IsReturned)
+                            {
+                                <span class="status-badge status-completed">Geri Geldi</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-pending">Dış Serviste</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!item.IsReturned)
+                            {
+                                <details class="return-box">
+                                    <summary class="status-badge status-progress">Geri Geldi</summary>
+                                    <form asp-action="Return" asp-route-id="@item.Id" method="post">
+                                        <label>Dönüş Tarihi
+                                            <input type="date" name="returnedAt" value="@today"
+                                                   min="@item.SentAt.ToString("yyyy-MM-dd")" max="@today" required />
+                                        </label>
+                                        <label>Servise Ödenen Ücret (₺)
+                                            <input type="text" name="cost" inputmode="decimal" placeholder="0"
+                                                   value="@(item.Cost > 0 ? Money.ForInput(item.Cost) : "")" />
+                                        </label>
+                                        <label>Sonuç Notu
+                                            <input type="text" name="resultNote" maxlength="500" />
+                                        </label>
+                                        <button type="submit" class="btn-primary-custom">Kaydet</button>
+                                    </form>
+                                </details>
+                            }
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="action-buttons"
+                                  onsubmit="return confirm('Bu dış servis kaydını silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn-delete" title="Sil" aria-label="Sil">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+
+                @if (items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding:35px; color:#92929F;">
+                            Dış servis kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

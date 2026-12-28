@@ -1,0 +1,454 @@
+﻿@model Teknikservisyonetim.Models.ServiceRecord
+@using Teknikservisyonetim.Models
+
+@{
+    Layout = null;
+    var customer = Model.Device?.Customer;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Servis Formu - @Model.ServiceNo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #e9e9ed;
+            color: #222;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+        }
+
+        .print-toolbar {
+            max-width: 800px;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+            .print-toolbar button {
+                border: none;
+                border-radius: 6px;
+                padding: 10px 16px;
+                background: #7541a8;
+                color: white;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+                .print-toolbar button:last-child {
+                    background: #555;
+                }
+
+        .paper {
+            width: 210mm;
+            height: 297mm;
+            margin: 0 auto;
+            padding: 9mm;
+            background: white;
+            box-shadow: 0 3px 18px rgba(0,0,0,.12);
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #333;
+        }
+
+        .company-title {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .company-subtitle {
+            color: #666;
+            font-size: 9px;
+        }
+
+        .form-title {
+            text-align: right;
+        }
+
+            .form-title h1 {
+                margin: 0 0 5px;
+                font-size: 18px;
+                letter-spacing: 1px;
+            }
+
+        .service-number {
+            display: inline-block;
+            padding: 5px 10px;
+            border: 1px solid #444;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .section {
+            margin-top: 11px;
+        }
+
+        .section-title {
+            padding: 6px 8px;
+            margin-bottom: 7px;
+            background: #eeeeee;
+            border-left: 3px solid #7541a8;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px 15px;
+        }
+
+        .info-item {
+            min-height: 27px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 4px;
+            overflow-wrap: anywhere;
+        }
+
+            .info-item span {
+                display: block;
+                margin-bottom: 3px;
+                color: #666;
+                font-size: 8px;
+            }
+
+            .info-item strong {
+                font-size: 10px;
+                font-weight: 600;
+            }
+
+        .description-box {
+            min-height: 43px;
+            max-height: 58px;
+            padding: 7px;
+            border: 1px solid #ccc;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow: hidden;
+        }
+
+        .fee-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .fee-table th,
+            .fee-table td {
+                padding: 6px 8px;
+                border: 1px solid #ccc;
+                text-align: left;
+                font-size: 9px;
+            }
+
+            .fee-table th {
+                background: #f1f1f1;
+            }
+
+                .fee-table td:last-child,
+                .fee-table th:last-child {
+                    text-align: right;
+                }
+
+        .fee-total {
+            font-weight: bold;
+            background: #f5f5f5;
+        }
+
+        .payment-status {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 7px;
+            padding: 7px 9px;
+            border: 1px solid #ccc;
+            font-size: 10px;
+        }
+
+        .notice {
+            margin-top: 12px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            line-height: 1.4;
+            font-size: 8px;
+        }
+
+        .footer {
+            margin-top: 12px;
+            padding-top: 7px;
+            border-top: 1px solid #ccc;
+            text-align: center;
+            color: #666;
+            font-size: 8px;
+        }
+
+        @@page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @@media print {
+            html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                padding: 0;
+                background: white;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .print-toolbar {
+                display: none !important;
+            }
+
+            .paper {
+                width: 210mm;
+                height: 297mm;
+                min-height: 0;
+                margin: 0;
+                padding: 9mm;
+                box-shadow: none;
+                overflow: hidden;
+            }
+
+            .section,
+            .header,
+            .fee-table,
+            .notice,
+            .payment-status {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+
+        @@media screen and (max-width: 800px) {
+            body {
+                padding: 10px;
+            }
+
+            .paper {
+                width: 100%;
+                height: auto;
+                min-height: auto;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="print-toolbar">
+        <button type="button" onclick="window.print()">
+            🖨 Servis Formunu Yazdır
+        </button>
+
+        <button type="button" onclick="window.close()">
+            Kapat
+        </button>
+    </div>
+
+    <main class="paper">
+
+        <header class="header">
+            <div>
+                <div class="company-title">TEKNİK SERVİS</div>
+                <div class="company-subtitle">
+                    Teknik Servis Yönetim Sistemi
+                </div>
+            </div>
+
+            <div class="form-title">
+                <h1>SERVİS FORMU</h1>
+                <div class="service-number">
+                    #@Model.ServiceNo
+                </div>
+            </div>
+        </header>
+
+        <section class="section">
+            <div class="info-grid">
+                <div class="info-item">
+                    <span>Servis Kayıt Tarihi</span>
+                    <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Servis Durumu</span>
+                    <strong>@Model.Status</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Tamamlanma Tarihi</span>
+                    <strong>
+                        @(Model.CompletedAt.HasValue
+                            ? Model.CompletedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                            : "Henüz tamamlanmadı")
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>İşlemi Yapan Personel</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(Model.TechnicianName)
+                            ? "Belirtilmemiş"
+                            : Model.TechnicianName)
+                    </strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Müşteri Bilgileri</div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span>Ad Soyad</span>
+                    <strong>@(customer?.FullName ?? "Belirtilmemiş")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Telefon</span>
+                    <strong>@(customer?.Phone ?? "Belirtilmemiş")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>E-posta</span>
+                    <strong>@(customer?.Email ?? "Belirtilmemiş")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Adres</span>
+                    <strong>@(customer?.Address ?? "Belirtilmemiş")</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Cihaz Bilgileri</div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span>Cihaz Türü</span>
+                    <strong>@(Model.Device?.DeviceType ?? "Belirtilmemiş")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Marka</span>
+                    <strong>@(Model.Device?.Brand ?? "Belirtilmemiş")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Model</span>
+                    <strong>@(Model.Device?.Model ?? "Belirtilmemiş")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Seri Numarası</span>
+                    <strong>@(Model.Device?.SerialNumber ?? "Belirtilmemiş")</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Arıza Açıklaması</div>
+
+            <div class="description-box">
+                @(string.IsNullOrWhiteSpace(Model.ProblemDescription)
+                ? "Arıza açıklaması girilmemiş."
+                : Model.ProblemDescription)
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Yapılan İşlemler</div>
+
+            <div class="description-box">
+                @(string.IsNullOrWhiteSpace(Model.OperationsPerformed)
+                ? "Henüz işlem bilgisi girilmemiş."
+                : Model.OperationsPerformed)
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Ücret Bilgileri</div>
+
+            <table class="fee-table">
+                <thead>
+                    <tr>
+                        <th>Açıklama</th>
+                        <th>Tutar</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>İşçilik</td>
+                        <td>@Money.Format(Model.LaborFee)</td>
+                    </tr>
+
+                    <tr>
+                        <td>Yedek Parça</td>
+                        <td>@Money.Format(Model.PartsFee)</td>
+                    </tr>
+
+                    <tr class="fee-total">
+                        <td>Toplam Servis Bedeli</td>
+                        <td>@Money.Format(Model.TotalFee)</td>
+                    </tr>
+
+                    <tr>
+                        <td>Ödenen Servis Bedeli</td>
+                        <td>@Money.Format(Model.PaidAmount)</td>
+                    </tr>
+
+                    <tr>
+                        <td>Kalan Servis Bedeli</td>
+                        <td>@Money.Format(Model.Remaining)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="payment-status">
+                <span>Ödeme Durumu</span>
+                <strong>@Model.PaymentStatus</strong>
+            </div>
+        </section>
+
+        <div class="notice">
+            Bu form, yukarıda bilgileri belirtilen cihazın teknik servis kaydına
+            ilişkin bilgilendirme ve teslim belgesi olarak hazırlanmıştır.
+            Cihazın teslim alınması ve teslim edilmesi sırasında tarafların
+            bilgileri kontrol etmesi önerilir.
+        </div>
+
+        <footer class="footer">
+            Servis Formu - #@Model.ServiceNo
+            | @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+        </footer>
+
+    </main>
+
+</body>
+</html>
