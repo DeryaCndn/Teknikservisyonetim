@@ -346,6 +346,9 @@ namespace Teknikservisyonetim.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("InvoiceIssued")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Method")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -361,6 +364,12 @@ namespace Teknikservisyonetim.Migrations
 
                     b.Property<int>("ServiceRecordId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TaxRate")
+                        .HasColumnType("decimal(5,2)");
 
                     b.HasKey("Id");
 
