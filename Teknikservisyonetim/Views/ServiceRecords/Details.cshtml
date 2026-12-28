@@ -73,40 +73,96 @@
     <section class="dashboard-panel detail-panel">
         <div class="panel-header">
             <h2><i class="fa-solid fa-wallet"></i> Ücret ve Ödeme</h2>
-            <span class="status-badge @Model.PaymentStatusClass">@Model.PaymentStatus</span>
+
+            <div class="heading-actions">
+                <span class="status-badge @Model.PaymentStatusClass">
+                    @Model.PaymentStatus
+                </span>
+
+                <button type="button"
+                        class="btn-primary-custom"
+                        id="editFeesButton">
+                    <i class="fa-solid fa-pen"></i>
+                    Düzenle
+                </button>
+            </div>
         </div>
 
-        <div class="money-summary">
-            <div>
-                <span>İşçilik</span>
-                <strong>@Money.Format(Model.LaborFee)</strong>
+        <form asp-action="UpdateFees"
+              asp-route-id="@Model.Id"
+              method="post"
+              id="feeEditForm">
+
+            @Html.AntiForgeryToken()
+
+            <div class="money-summary" id="feeDisplay">
+                <div>
+                    <span>İşçilik</span>
+                    <input class="fee-value-input"
+                           type="text"
+                           id="laborFee"
+                           name="laborFee"
+                           value="@Money.ForInput(Model.LaborFee)"
+                           inputmode="decimal"
+                           autocomplete="off"
+                           readonly
+                           required />
+                </div>
+
+                <div>
+                    <span>Yedek Parça</span>
+                    <input class="fee-value-input"
+                           type="text"
+                           id="partsFee"
+                           name="partsFee"
+                           value="@Money.ForInput(Model.PartsFee)"
+                           inputmode="decimal"
+                           autocomplete="off"
+                           readonly
+                           required />
+                </div>
+
+                <div>
+                    <span>Toplam Servis Bedeli</span>
+                    <strong>@Money.Format(Model.TotalFee)</strong>
+                </div>
+
+                <div>
+                    <span>Ödenen Servis Bedeli</span>
+                    <strong class="money-paid">@Money.Format(Model.PaidAmount)</strong>
+                </div>
+
+                <div>
+                    <span>Kalan Servis Bedeli</span>
+                    <strong class="money-remaining">@Money.Format(Model.Remaining)</strong>
+                </div>
             </div>
-            <div>
-                <span>Yedek Parça</span>
-                <strong>@Money.Format(Model.PartsFee)</strong>
+
+            <div class="heading-actions fee-edit-actions"
+                 id="feeEditActions"
+                 style="display:none;">
+
+                <button type="submit" class="btn-primary-custom">
+                    <i class="fa-solid fa-check"></i>
+                    Kaydet
+                </button>
+
+                <button type="button"
+                        class="btn-secondary-custom"
+                        id="cancelFeeEdit">
+                    İptal
+                </button>
             </div>
-            <div>
-                <span>Toplam Servis Bedeli</span>
-                <strong>@Money.Format(Model.TotalFee)</strong>
-            </div>
-            <div>
-                <span>Ödenen Servis Bedeli</span>
-                <strong class="money-paid">@Money.Format(Model.PaidAmount)</strong>
-            </div>
-            <div>
-                <span>Kalan Servis Bedeli</span>
-                <strong class="money-remaining">@Money.Format(Model.Remaining)</strong>
-            </div>
-        </div>
+        </form>
 
         @if (Model.TotalFee == 0)
         {
-            <p class="money-hint">
-                Henüz ücret girilmemiş.
-                <a asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a> ekranından ücreti yazın.
+            <p class="money-hint" id="feeHint">
+                Henüz ücret girilmemiş. Ücret eklemek için Düzenle butonunu kullanın.
             </p>
         }
-        else if (Model.Remaining > 0)
+
+        @if (Model.TotalFee > 0 && Model.Remaining > 0)
         {
             <form asp-action="AddPayment" asp-route-id="@Model.Id"
                   method="post" class="payment-form" id="paymentForm">
@@ -280,20 +336,11 @@
                     : Model.OperationsPerformed)
             </p>
         </div>
-
-        <div class="detail-description">
-            <span>Ek Notlar</span>
-            <p>
-                @(string.IsNullOrWhiteSpace(Model.Notes)
-                    ? "Ek not bulunmuyor."
-                    : Model.Notes)
-            </p>
-        </div>
     </section>
 
 </div>
 
-
 @section Scripts {
     <script src="~/js/service-payment.js" asp-append-version="true"></script>
+    <script src="~/js/service-fees.js" asp-append-version="true"></script>
 }

@@ -80,9 +80,11 @@ namespace Teknikservisyonetim.Controllers
                 .ToListAsync();
 
             if (!string.IsNullOrWhiteSpace(payment))
+            {
                 records = records
                     .Where(s => s.PaymentStatus == payment)
                     .ToList();
+            }
 
             ViewBag.Payment = payment;
             ViewBag.Search = search;
@@ -107,12 +109,17 @@ namespace Teknikservisyonetim.Controllers
             return View(record);
         }
 
-        public async Task<IActionResult> Create()
+        // Yeni servis formu: cihaz oluşturulduysa ID üzerinden otomatik seçer.
+        public async Task<IActionResult> Create(int? deviceId)
         {
-            await LoadDevices();
+            await LoadDevices(deviceId);
             await LoadPersonnel();
+            await LoadCustomers();
 
-            return View(new ServiceRecordViewModel());
+            return View(new ServiceRecordViewModel
+            {
+                DeviceId = deviceId ?? 0
+            });
         }
 
         [HttpPost]
@@ -125,6 +132,7 @@ namespace Teknikservisyonetim.Controllers
             {
                 await LoadDevices(record.DeviceId);
                 await LoadPersonnel(record.TechnicianName);
+                await LoadCustomers();
 
                 return View(record);
             }
@@ -236,6 +244,51 @@ namespace Teknikservisyonetim.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Servis detayından işçilik ve yedek parça ücretlerini güncelleme.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateFees(
+            int id,
+            string? laborFee,
+            string? partsFee)
+        {
+            var record = await _context.ServiceRecords
+                .Include(s => s.Payments)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (record == null)
+                return NotFound();
+
+            if (!Money.TryParse(laborFee, out var labor) ||
+                !Money.TryParse(partsFee, out var parts) ||
+                labor < 0 || parts < 0)
+            {
+                TempData["ErrorMessage"] =
+                    "Lütfen geçerli ve sıfırdan küçük olmayan ücretler girin.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var paid = record.Payments.Sum(p => p.NetAmount);
+
+            if (labor + parts < paid)
+            {
+                TempData["ErrorMessage"] =
+                    $"Toplam ücret, tahsil edilen servis bedelinden ({Money.Format(paid)}) az olamaz.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            record.LaborFee = labor;
+            record.PartsFee = parts;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Servis ücretleri güncellendi.";
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         // Ödeme alma
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -301,7 +354,6 @@ namespace Teknikservisyonetim.Controllers
                 };
 
                 _context.Payments.Add(newPayment);
-
                 await _context.SaveChangesAsync();
 
                 TempData["SuccessMessage"] =
@@ -385,7 +437,9 @@ namespace Teknikservisyonetim.Controllers
                 ? await _context.ServiceRecords.FindAsync(record.Id)
                 : null;
 
+            // "Bekleniyor" seçeneği geçerli bir personel atama durumudur.
             if (record.TechnicianName != existing?.TechnicianName &&
+                record.TechnicianName != "Bekleniyor" &&
                 !(await PersonnelNames()).Contains(record.TechnicianName))
             {
                 ModelState.AddModelError(
@@ -450,6 +504,19 @@ namespace Teknikservisyonetim.Controllers
                 "Id",
                 "DisplayName",
                 selectedId
+            );
+        }
+
+        private async Task LoadCustomers()
+        {
+            var customers = await _context.Customers
+                .OrderBy(c => c.FullName)
+                .ToListAsync();
+
+            ViewBag.CustomerId = new SelectList(
+                customers,
+                "Id",
+                "FullName"
             );
         }
     }

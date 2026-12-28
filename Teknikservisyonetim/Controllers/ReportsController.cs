@@ -64,11 +64,10 @@ namespace Teknikservisyonetim.Controllers
 
             var payments = records.SelectMany(s => s.Payments).ToList();
             var today = DateTime.Today;
-
-            ViewBag.TotalCollected = payments.Sum(p => p.Amount);
+            ViewBag.TotalCollected = payments.Sum(p => p.NetAmount);
             ViewBag.MonthCollected = payments
                 .Where(p => p.PaidAt.Year == today.Year && p.PaidAt.Month == today.Month)
-                .Sum(p => p.Amount);
+                .Sum(p => p.NetAmount);
             ViewBag.TotalRemaining = records.Sum(s => s.Remaining);
             ViewBag.UnpaidServices = records
                 .Where(s => s.Remaining > 0)

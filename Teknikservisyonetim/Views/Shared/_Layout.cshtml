@@ -179,5 +179,15 @@
 
     @await RenderSectionAsync("Scripts", required: false)
 
+    <script>
+        if (!sessionStorage.getItem("oturum")) {
+            const logoutForm = document.querySelector('form[action="/Account/Logout"]');
+
+            if (logoutForm instanceof HTMLFormElement) {
+                document.body.style.display = "none";
+                logoutForm.submit();
+            }
+        }
+    </script>
 </body>
 </html>

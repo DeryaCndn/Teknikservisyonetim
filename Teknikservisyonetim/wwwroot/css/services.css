@@ -1,4 +1,5 @@
-﻿/* =========================================
+﻿
+/* =========================================
    SERVİS KAYITLARI SAYFALARI
 ========================================= */
 
@@ -528,6 +529,8 @@
     }
 }
 
+/* SERVİS FORM İKONLARI */
+
 .service-form-panel .input-icon-wrapper {
     position: relative;
     width: 100%;
@@ -550,7 +553,9 @@
         top: 50%;
         transform: translateY(-50%);
     }
-/* Personel alanındaki ikon ve yazı çakışmasını düzelt */
+
+/* PERSONEL ALANI */
+
 .form-panel .input-icon-wrapper {
     display: flex !important;
     align-items: center !important;
@@ -577,7 +582,7 @@
         margin: 0 !important;
     }
 
-/* SERVİS LİSTESİ: ekrana sığan düzen */
+/* SERVİS LİSTESİ */
 
 .record-table {
     white-space: normal;
@@ -623,10 +628,11 @@
     gap: 14px;
 }
 
-    .money-summary div {
+    .money-summary > div {
         display: flex;
         flex-direction: column;
         gap: 7px;
+        min-width: 0;
         padding: 14px;
         background: #111118;
         border: 1px solid #292936;
@@ -651,11 +657,55 @@
         color: #edc16b;
     }
 
+/* MEVCUT İŞÇİLİK VE YEDEK PARÇA KUTUCUKLARI */
+
+.fee-value-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 2px 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: #eee;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, padding 0.2s;
+}
+
+    .fee-value-input[readonly] {
+        cursor: default;
+    }
+
+    .fee-value-input:not([readonly]) {
+        padding: 7px 9px;
+        background: #201f29;
+        border-color: #985be8;
+        box-shadow: 0 0 0 3px rgba(152, 91, 232, 0.10);
+    }
+
+        .fee-value-input:not([readonly]):focus {
+            border-color: #b16af2;
+            box-shadow: 0 0 0 3px rgba(152, 91, 232, 0.18);
+        }
+
+/* ÜCRET DÜZENLEME BUTONLARI */
+
+.fee-edit-actions {
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
 .money-hint {
     margin: 18px 0 0;
     color: #a9a5b7;
     font-size: 13px;
 }
+
+/* ÖDEME FORMU */
 
 .payment-form {
     display: flex;
@@ -677,22 +727,37 @@
         font-size: 12px;
     }
 
-.payment-form input,
-.payment-form select,
-.form-panel .money-input {
-    height: 42px;
-    padding: 0 12px;
-    background: #201f29;
-    border: 1px solid #383544;
-    border-radius: 8px;
-    color: #eeeaf7;
-    outline: none;
-}
+    .payment-form input,
+    .payment-form select,
+    .form-panel .money-input {
+        height: 42px;
+        padding: 0 12px;
+        background: #201f29;
+        border: 1px solid #383544;
+        border-radius: 8px;
+        color: #eeeaf7;
+        outline: none;
+    }
 
-.payment-form .btn-primary-custom {
-    height: 42px;
-}
+    .payment-form .btn-primary-custom {
+        height: 42px;
+    }
 
 .detail-panel .table-responsive {
     margin-top: 18px;
+}
+
+@media (max-width: 768px) {
+    .fee-edit-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .fee-edit-actions button {
+            width: 100%;
+        }
+
+    .money-summary {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
 }

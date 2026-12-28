@@ -37,7 +37,9 @@ namespace Teknikservisyonetim.Controllers
         // Yeni cihazı kaydet
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(DeviceCreateViewModel deviceModel)
+        public async Task<IActionResult> Create(
+            DeviceCreateViewModel deviceModel,
+            bool returnToService = false)
         {
             bool hasNewCustomer =
                 !string.IsNullOrWhiteSpace(deviceModel.NewCustomerFullName) ||
@@ -134,6 +136,15 @@ namespace Teknikservisyonetim.Controllers
 
             _context.Devices.Add(device);
             await _context.SaveChangesAsync();
+
+            if (returnToService)
+            {
+                return RedirectToAction(
+                    "Create",
+                    "ServiceRecords",
+                    new { deviceId = device.Id }
+                );
+            }
 
             return RedirectToAction(nameof(Index));
         }
