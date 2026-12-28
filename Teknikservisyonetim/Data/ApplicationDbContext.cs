@@ -18,6 +18,8 @@ namespace Teknikservisyonetim.Data
 
         public DbSet<ServiceRecord> ServiceRecords { get; set; }
 
+        public DbSet<Payment> Payments { get; set; }
+
         public DbSet<PasswordResetCode> PasswordResetCodes { get; set; }
     }
 }

@@ -174,6 +174,10 @@ namespace Teknikservisyonetim.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("FullName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -331,6 +335,40 @@ namespace Teknikservisyonetim.Migrations
                     b.ToTable("PasswordResetCodes");
                 });
 
+            modelBuilder.Entity("Teknikservisyonetim.Models.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReceivedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("ServiceRecordId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceRecordId");
+
+                    b.ToTable("Payments");
+                });
+
             modelBuilder.Entity("Teknikservisyonetim.Models.ServiceRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -348,6 +386,9 @@ namespace Teknikservisyonetim.Migrations
                     b.Property<int>("DeviceId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("LaborFee")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -355,6 +396,9 @@ namespace Teknikservisyonetim.Migrations
                     b.Property<string>("OperationsPerformed")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<decimal>("PartsFee")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ProblemDescription")
                         .IsRequired()
@@ -440,6 +484,17 @@ namespace Teknikservisyonetim.Migrations
                     b.Navigation("Customer");
                 });
 
+            modelBuilder.Entity("Teknikservisyonetim.Models.Payment", b =>
+                {
+                    b.HasOne("Teknikservisyonetim.Models.ServiceRecord", "ServiceRecord")
+                        .WithMany("Payments")
+                        .HasForeignKey("ServiceRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ServiceRecord");
+                });
+
             modelBuilder.Entity("Teknikservisyonetim.Models.ServiceRecord", b =>
                 {
                     b.HasOne("Teknikservisyonetim.Models.Device", "Device")
@@ -449,6 +504,11 @@ namespace Teknikservisyonetim.Migrations
                         .IsRequired();
 
                     b.Navigation("Device");
+                });
+
+            modelBuilder.Entity("Teknikservisyonetim.Models.ServiceRecord", b =>
+                {
+                    b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618
         }

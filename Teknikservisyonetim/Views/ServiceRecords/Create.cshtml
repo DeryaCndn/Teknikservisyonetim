@@ -75,6 +75,18 @@
                 <span asp-validation-for="OperationsPerformed" class="text-danger"></span>
             </div>
 
+            <div class="form-group">
+                <label asp-for="LaborFee">İşçilik Ücreti (₺)</label>
+                <input asp-for="LaborFee" inputmode="decimal" autocomplete="off" placeholder="0" class="money-input" />
+                <span asp-validation-for="LaborFee" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PartsFee">Yedek Parça Ücreti (₺)</label>
+                <input asp-for="PartsFee" inputmode="decimal" autocomplete="off" placeholder="0" class="money-input" />
+                <span asp-validation-for="PartsFee" class="text-danger"></span>
+            </div>
+
             <div class="form-group full-width">
                 <label asp-for="Notes">Ek Notlar</label>
                 <textarea asp-for="Notes"

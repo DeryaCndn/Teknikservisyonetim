@@ -106,3 +106,8 @@
             grid-column: auto;
         }
 }
+
+.report-list-item a {
+    color: #c5a2fa;
+    text-decoration: none;
+}

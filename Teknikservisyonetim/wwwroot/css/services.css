@@ -576,3 +576,123 @@
         padding-left: 0 !important;
         margin: 0 !important;
     }
+
+/* SERVİS LİSTESİ: ekrana sığan düzen */
+
+.record-table {
+    white-space: normal;
+}
+
+    .record-table th,
+    .record-table td {
+        padding: 13px 10px;
+    }
+
+    .record-table small {
+        display: block;
+        margin-top: 5px;
+        color: #92909f;
+        font-size: 12px;
+    }
+
+    .record-table .nowrap {
+        white-space: nowrap;
+    }
+
+    .record-table .action-buttons {
+        gap: 6px;
+    }
+
+        .record-table .action-buttons .btn-edit,
+        .record-table .action-buttons .btn-delete {
+            width: 34px;
+            padding: 0;
+        }
+
+/* ÜCRET VE ÖDEME */
+
+.status-none {
+    background: rgba(146, 144, 159, 0.12);
+    border: 1px solid rgba(146, 144, 159, 0.25);
+    color: #aaa7b6;
+}
+
+.money-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px;
+}
+
+    .money-summary div {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 14px;
+        background: #111118;
+        border: 1px solid #292936;
+        border-radius: 9px;
+    }
+
+    .money-summary span {
+        color: #92919f;
+        font-size: 13px;
+    }
+
+    .money-summary strong {
+        color: #eee;
+        font-size: 17px;
+    }
+
+    .money-summary .money-paid {
+        color: #75d5a6;
+    }
+
+    .money-summary .money-remaining {
+        color: #edc16b;
+    }
+
+.money-hint {
+    margin: 18px 0 0;
+    color: #a9a5b7;
+    font-size: 13px;
+}
+
+.payment-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+    .payment-form div {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 180px;
+    }
+
+    .payment-form label {
+        color: #a9a5b7;
+        font-size: 12px;
+    }
+
+.payment-form input,
+.payment-form select,
+.form-panel .money-input {
+    height: 42px;
+    padding: 0 12px;
+    background: #201f29;
+    border: 1px solid #383544;
+    border-radius: 8px;
+    color: #eeeaf7;
+    outline: none;
+}
+
+.payment-form .btn-primary-custom {
+    height: 42px;
+}
+
+.detail-panel .table-responsive {
+    margin-top: 18px;
+}

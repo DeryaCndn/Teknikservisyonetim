@@ -25,17 +25,29 @@ namespace Teknikservisyonetim.Controllers
             string? search,
             string? status,
             DateTime? startDate,
-            DateTime? endDate)
+            DateTime? endDate,
+            string? payment)
         {
             var query = _context.ServiceRecords
                 .Include(s => s.Device)
                 .ThenInclude(d => d!.Customer)
+                .Include(s => s.Payments)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
                 search = search.Trim();
 
+                // "SRV-0008" veya "#SRV-0008" yazılırsa doğrudan o kaydı bul
+                var number = System.Text.RegularExpressions.Regex.Match(
+                    search, @"^#?[Ss][Rr][Vv]-?(\d{1,9})$");
+
+                if (number.Success)
+                {
+                    var serviceId = int.Parse(number.Groups[1].Value);
+                    query = query.Where(s => s.Id == serviceId);
+                }
+                else
                 query = query.Where(s =>
                     (s.Device != null &&
                      (
@@ -71,6 +83,13 @@ namespace Teknikservisyonetim.Controllers
                 .OrderByDescending(s => s.CreatedAt)
                 .ToListAsync();
 
+            // Ödeme durumu hesaplanan bir alan olduğu için liste alındıktan sonra süzülür
+            if (!string.IsNullOrWhiteSpace(payment))
+            {
+                records = records.Where(s => s.PaymentStatus == payment).ToList();
+            }
+
+            ViewBag.Payment = payment;
             ViewBag.Search = search;
             ViewBag.Status = status;
             ViewBag.StartDate = startDate?.ToString("yyyy-MM-dd");
@@ -85,6 +104,7 @@ namespace Teknikservisyonetim.Controllers
             var record = await _context.ServiceRecords
                 .Include(s => s.Device)
                 .ThenInclude(d => d!.Customer)
+                .Include(s => s.Payments)
                 .FirstOrDefaultAsync(s => s.Id == id);
 
             if (record == null)
@@ -123,6 +143,8 @@ namespace Teknikservisyonetim.Controllers
                 TechnicianName = record.TechnicianName,
                 Status = record.Status,
                 Notes = record.Notes,
+                LaborFee = ParseFee(record.LaborFee),
+                PartsFee = ParseFee(record.PartsFee),
                 CreatedAt = DateTime.Now
             };
 
@@ -154,7 +176,9 @@ namespace Teknikservisyonetim.Controllers
                 OperationsPerformed = record.OperationsPerformed,
                 TechnicianName = record.TechnicianName,
                 Status = record.Status,
-                Notes = record.Notes
+                Notes = record.Notes,
+                LaborFee = Money.ForInput(record.LaborFee),
+                PartsFee = Money.ForInput(record.PartsFee)
             };
 
             return View(model);
@@ -188,6 +212,8 @@ namespace Teknikservisyonetim.Controllers
             existingRecord.TechnicianName = record.TechnicianName;
             existingRecord.Status = record.Status;
             existingRecord.Notes = record.Notes;
+            existingRecord.LaborFee = ParseFee(record.LaborFee);
+            existingRecord.PartsFee = ParseFee(record.PartsFee);
 
             if (record.Status == "Tamamlandı")
                 existingRecord.CompletedAt ??= DateTime.Now;
@@ -215,9 +241,91 @@ namespace Teknikservisyonetim.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Ödeme al (kapora veya kalan tutar)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddPayment(int id, string? amount, string? method)
+        {
+            var record = await _context.ServiceRecords
+                .Include(s => s.Payments)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (record == null)
+                return NotFound();
+
+            if (!Money.TryParse(amount, out var value) || value <= 0)
+                TempData["ErrorMessage"] = "Geçerli bir tutar girin. " + Money.PatternError;
+            else if (!Money.Methods.Contains(method))
+                TempData["ErrorMessage"] = "Ödeme yöntemi seçin.";
+            else if (value > record.Remaining)
+                TempData["ErrorMessage"] = $"Tutar, kalan borçtan ({Money.Format(record.Remaining)}) fazla olamaz.";
+            else
+            {
+                var user = await _userManager.GetUserAsync(User);
+
+                _context.Payments.Add(new Payment
+                {
+                    ServiceRecordId = record.Id,
+                    Amount = value,
+                    Method = method!,
+                    PaidAt = DateTime.Now,
+                    ReceivedBy = string.IsNullOrWhiteSpace(user?.FullName)
+                        ? user?.Email ?? string.Empty
+                        : user.FullName
+                });
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = $"{Money.Format(value)} ödeme kaydedildi.";
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        // Yanlış girilen ödemeyi sil
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeletePayment(int id, int paymentId)
+        {
+            var payment = await _context.Payments
+                .FirstOrDefaultAsync(p => p.Id == paymentId && p.ServiceRecordId == id);
+
+            if (payment == null)
+                return NotFound();
+
+            _context.Payments.Remove(payment);
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Ödeme kaydı silindi.";
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        private static decimal ParseFee(string? text)
+        {
+            Money.TryParse(text, out var value);
+            return value;
+        }
+
         // Servis kaydı doğrulama
         private async Task ValidateRecord(ServiceRecordViewModel record)
         {
+            // Toplam ücret, alınmış ödemeden az olamaz
+            if (record.Id > 0 &&
+                Money.TryParse(record.LaborFee, out var labor) &&
+                Money.TryParse(record.PartsFee, out var parts))
+            {
+                var paid = (await _context.Payments
+                    .Where(p => p.ServiceRecordId == record.Id)
+                    .ToListAsync())
+                    .Sum(p => p.Amount);
+
+                if (labor + parts < paid)
+                {
+                    ModelState.AddModelError(
+                        nameof(record.LaborFee),
+                        $"Toplam ücret, alınan ödemeden ({Money.Format(paid)}) az olamaz.");
+                }
+            }
+
             if (record.DeviceId <= 0)
             {
                 ModelState.AddModelError(

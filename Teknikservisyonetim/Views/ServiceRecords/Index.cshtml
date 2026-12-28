@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<Teknikservisyonetim.Models.ServiceRecord>
+@using Teknikservisyonetim.Models
 
 @{
     ViewData["Title"] = "Servis Kayıtları";
@@ -31,7 +32,7 @@
             <input type="text"
                    name="search"
                    value="@ViewBag.Search"
-                   placeholder="Müşteri, cihaz, personel veya arıza ara..." />
+                   placeholder="Servis no, müşteri, cihaz, personel veya arıza ara..." />
         </div>
 
         <div class="filter-status">
@@ -67,6 +68,16 @@
             </select>
         </div>
 
+        <div class="filter-status">
+            <select name="payment">
+                <option value="">Tüm Ödemeler</option>
+                @foreach (var option in new[] { "Ödenmedi", "Kısmi Ödendi", "Ödendi", "Ücret Girilmedi" })
+                {
+                    <option value="@option" selected="@((string?)ViewBag.Payment == option)">@option</option>
+                }
+            </select>
+        </div>
+
         <div class="filter-date">
             <label for="startDate">Başlangıç Tarihi</label>
             <input type="date"
@@ -96,16 +107,15 @@
     </form>
 
     <div class="table-responsive">
-        <table class="service-table">
+        <table class="service-table record-table">
             <thead>
                 <tr>
-                    <th>Kayıt No</th>
-                    <th>Cihaz</th>
-                    <th>Müşteri</th>
-                    <th>İşlemi Yapan Personel</th>
-                    <th>Arıza Açıklaması</th>
+                    <th>Kayıt</th>
+                    <th>Müşteri / Cihaz</th>
+                    <th>Arıza</th>
+                    <th>Personel</th>
                     <th>Durum</th>
-                    <th>Kayıt Tarihi</th>
+                    <th>Ücret</th>
                     <th>İşlemler</th>
                 </tr>
             </thead>
@@ -115,84 +125,64 @@
                 {
                     @foreach (var record in Model)
                     {
-                        <tr>
-                            <td>
-                                <strong>#@record.Id</strong>
-                            </td>
+                        var description = record.ProblemDescription ?? "-";
+                        var statusClass = record.Status switch
+                        {
+                            "Bekliyor" => "status-pending",
+                            "İşlemde" => "status-progress",
+                            "Tamamlandı" => "status-completed",
+                            _ => ""
+                        };
 
-                            <td>
-                                @(record.Device != null
-                                    ? $"{record.Device.Brand} {record.Device.Model}"
-                                    : "-")
+                        <tr>
+                            <td class="nowrap">
+                                <strong>#@record.ServiceNo</strong>
+                                <small>@record.CreatedAt.ToString("dd.MM.yyyy")</small>
                             </td>
 
                             <td>
                                 @(record.Device?.Customer?.FullName ?? "-")
+                                <small>@(record.Device != null ? $"{record.Device.Brand} {record.Device.Model}" : "-")</small>
+                            </td>
+
+                            <td title="@description">
+                                @(description.Length > 40 ? description.Substring(0, 40) + "..." : description)
                             </td>
 
                             <td>
-                                <span>
-                                    <i class="fa-solid fa-user-gear"></i>
-                                    @(string.IsNullOrWhiteSpace(record.TechnicianName)
-                                        ? "Belirtilmemiş"
-                                        : record.TechnicianName)
-                                </span>
+                                @(string.IsNullOrWhiteSpace(record.TechnicianName) ? "Belirtilmemiş" : record.TechnicianName)
                             </td>
 
-                            <td>
-                                @{
-                                    var description = record.ProblemDescription ?? "-";
-                                }
-
-                                @(description.Length > 60
-                                    ? description.Substring(0, 60) + "..."
-                                    : description)
+                            <td class="nowrap">
+                                <span class="status-badge @statusClass">@record.Status</span>
                             </td>
 
-                            <td>
-                                @if (record.Status == "Bekliyor")
+                            <td class="nowrap">
+                                @if (record.TotalFee > 0)
                                 {
-                                    <span class="status-badge status-pending">Bekliyor</span>
+                                    <span>@Money.Format(record.TotalFee)</span>
                                 }
-                                else if (record.Status == "İşlemde")
-                                {
-                                    <span class="status-badge status-progress">İşlemde</span>
-                                }
-                                else if (record.Status == "Tamamlandı")
-                                {
-                                    <span class="status-badge status-completed">Tamamlandı</span>
-                                }
-                                else
-                                {
-                                    <span class="status-badge">@record.Status</span>
-                                }
+                                <small>
+                                    <span class="status-badge @record.PaymentStatusClass">@record.PaymentStatus</span>
+                                </small>
                             </td>
-
-                            <td>@record.CreatedAt.ToString("dd.MM.yyyy")</td>
 
                             <td>
                                 <div class="action-buttons">
-                                    <a asp-action="Details"
-                                       asp-route-id="@record.Id"
-                                       class="btn-edit">
+                                    <a asp-action="Details" asp-route-id="@record.Id" class="btn-edit"
+                                       title="Detay / Ödeme" aria-label="Detay">
                                         <i class="fa-solid fa-eye"></i>
-                                        Detay
                                     </a>
 
-                                    <a asp-action="Edit"
-                                       asp-route-id="@record.Id"
-                                       class="btn-edit">
+                                    <a asp-action="Edit" asp-route-id="@record.Id" class="btn-edit"
+                                       title="Düzenle" aria-label="Düzenle">
                                         <i class="fa-solid fa-pen"></i>
-                                        Düzenle
                                     </a>
 
-                                    <form asp-action="Delete"
-                                          asp-route-id="@record.Id"
-                                          method="post"
-                                          onsubmit="return confirm('Bu servis kaydını silmek istediğinize emin misiniz?');">
-                                        <button type="submit" class="btn-delete">
+                                    <form asp-action="Delete" asp-route-id="@record.Id" method="post"
+                                          onsubmit="return confirm('Bu servis kaydını ve varsa ödeme kayıtlarını silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn-delete" title="Sil" aria-label="Sil">
                                             <i class="fa-solid fa-trash"></i>
-                                            Sil
                                         </button>
                                     </form>
                                 </div>
@@ -203,7 +193,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="8" style="text-align:center; padding:35px; color:#92929F;">
+                        <td colspan="7" style="text-align:center; padding:35px; color:#92929F;">
                             <i class="fa-solid fa-magnifying-glass" style="font-size:25px; display:block; margin-bottom:12px;"></i>
                             Arama kriterlerine uygun servis kaydı bulunamadı.
                         </td>

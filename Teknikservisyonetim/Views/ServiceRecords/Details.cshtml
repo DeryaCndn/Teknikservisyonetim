@@ -1,4 +1,5 @@
 ﻿@model Teknikservisyonetim.Models.ServiceRecord
+@using Teknikservisyonetim.Models
 
 @{
     ViewData["Title"] = "Servis Detayı";
@@ -37,7 +38,7 @@
         <div class="detail-header">
             <div>
                 <span class="detail-label">SERVİS KAYIT NUMARASI</span>
-                <h2>#@Model.Id</h2>
+                <h2>#@Model.ServiceNo</h2>
             </div>
 
             <span class="status-badge @statusClass">
@@ -71,6 +72,106 @@
             </div>
 
         </div>
+    </section>
+
+    <section class="dashboard-panel detail-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-wallet"></i> Ücret ve Ödeme</h2>
+            <span class="status-badge @Model.PaymentStatusClass">@Model.PaymentStatus</span>
+        </div>
+
+        <div class="money-summary">
+            <div>
+                <span>İşçilik</span>
+                <strong>@Money.Format(Model.LaborFee)</strong>
+            </div>
+            <div>
+                <span>Yedek Parça</span>
+                <strong>@Money.Format(Model.PartsFee)</strong>
+            </div>
+            <div>
+                <span>Toplam</span>
+                <strong>@Money.Format(Model.TotalFee)</strong>
+            </div>
+            <div>
+                <span>Ödenen</span>
+                <strong class="money-paid">@Money.Format(Model.PaidAmount)</strong>
+            </div>
+            <div>
+                <span>Kalan</span>
+                <strong class="money-remaining">@Money.Format(Model.Remaining)</strong>
+            </div>
+        </div>
+
+        @if (Model.TotalFee == 0)
+        {
+            <p class="money-hint">
+                Henüz ücret girilmemiş.
+                <a asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a> ekranından ücreti yazın.
+            </p>
+        }
+        else if (Model.Remaining > 0)
+        {
+            <form asp-action="AddPayment" asp-route-id="@Model.Id" method="post" class="payment-form">
+                <div>
+                    <label for="amount">Alınan Tutar (₺)</label>
+                    <input id="amount" name="amount" inputmode="decimal" autocomplete="off" required
+                           value="@Money.ForInput(Model.Remaining)" />
+                </div>
+                <div>
+                    <label for="method">Ödeme Yöntemi</label>
+                    <select id="method" name="method" required>
+                        <option value="">Seçin</option>
+                        @foreach (var method in Money.Methods)
+                        {
+                            <option value="@method">@method</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary-custom">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    Ödeme Al
+                </button>
+            </form>
+        }
+
+        @if (Model.Payments.Any())
+        {
+            <div class="table-responsive">
+                <table class="service-table">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Tutar</th>
+                            <th>Yöntem</th>
+                            <th>Tahsil Eden</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Payments.OrderBy(p => p.PaidAt))
+                        {
+                            <tr>
+                                <td>@p.PaidAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@Money.Format(p.Amount)</td>
+                                <td>@p.Method</td>
+                                <td>@p.ReceivedBy</td>
+                                <td>
+                                    <form asp-action="DeletePayment" asp-route-id="@Model.Id" method="post"
+                                          class="action-buttons"
+                                          onsubmit="return confirm('Bu ödeme kaydını silmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="paymentId" value="@p.Id" />
+                                        <button type="submit" class="btn-delete" title="Ödemeyi sil">
+                                            <i class="fa-solid fa-trash"></i> Sil
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </section>
 
     <section class="dashboard-panel detail-panel">
@@ -141,20 +242,12 @@
 
         <div class="detail-description">
             <span>Yapılan İşlemler</span>
-            <p>
-                @(string.IsNullOrWhiteSpace(Model.OperationsPerformed)
-                    ? "Henüz işlem bilgisi girilmemiş."
-                    : Model.OperationsPerformed)
-            </p>
+            <p>@(string.IsNullOrWhiteSpace(Model.OperationsPerformed) ? "Henüz işlem bilgisi girilmemiş." : Model.OperationsPerformed)</p>
         </div>
 
         <div class="detail-description">
             <span>Ek Notlar</span>
-            <p>
-                @(string.IsNullOrWhiteSpace(Model.Notes)
-                    ? "Ek not bulunmuyor."
-                    : Model.Notes)
-            </p>
+            <p>@(string.IsNullOrWhiteSpace(Model.Notes) ? "Ek not bulunmuyor." : Model.Notes)</p>
         </div>
     </section>
 

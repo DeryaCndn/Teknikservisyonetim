@@ -55,6 +55,26 @@ namespace Teknikservisyonetim.Controllers
                 .ThenBy(x => x.Month)
                 .ToListAsync();
 
+            // Gelir bilgileri
+            var records = await _context.ServiceRecords
+                .Include(s => s.Device)
+                .ThenInclude(d => d!.Customer)
+                .Include(s => s.Payments)
+                .ToListAsync();
+
+            var payments = records.SelectMany(s => s.Payments).ToList();
+            var today = DateTime.Today;
+
+            ViewBag.TotalCollected = payments.Sum(p => p.Amount);
+            ViewBag.MonthCollected = payments
+                .Where(p => p.PaidAt.Year == today.Year && p.PaidAt.Month == today.Month)
+                .Sum(p => p.Amount);
+            ViewBag.TotalRemaining = records.Sum(s => s.Remaining);
+            ViewBag.UnpaidServices = records
+                .Where(s => s.Remaining > 0)
+                .OrderBy(s => s.CreatedAt)
+                .ToList();
+
             return View();
         }
     }

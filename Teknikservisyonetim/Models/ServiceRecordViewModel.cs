@@ -31,5 +31,11 @@ namespace Teknikservisyonetim.Models
 
         [StringLength(500, ErrorMessage = "Ek notlar en fazla 500 karakter olabilir.")]
         public string? Notes { get; set; }
+
+        [RegularExpression(Money.Pattern, ErrorMessage = Money.PatternError)]
+        public string? LaborFee { get; set; }
+
+        [RegularExpression(Money.Pattern, ErrorMessage = Money.PatternError)]
+        public string? PartsFee { get; set; }
     }
 }

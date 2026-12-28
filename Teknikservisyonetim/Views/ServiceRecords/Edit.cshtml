@@ -7,7 +7,7 @@
 <div class="page-heading">
     <div>
         <h1>Servis Kaydını Düzenle</h1>
-        <p>#@Model.Id numaralı servis kaydının bilgilerini güncelleyin.</p>
+        <p>#SRV-@Model.Id.ToString("D4") numaralı servis kaydının bilgilerini güncelleyin.</p>
     </div>
 
     <a asp-action="Index" class="btn-secondary-custom">
@@ -75,6 +75,18 @@
                           rows="4"
                           placeholder="Cihaz üzerinde yapılan işlemler..."></textarea>
                 <span asp-validation-for="OperationsPerformed" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LaborFee">İşçilik Ücreti (₺)</label>
+                <input asp-for="LaborFee" inputmode="decimal" autocomplete="off" placeholder="0" class="money-input" />
+                <span asp-validation-for="LaborFee" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PartsFee">Yedek Parça Ücreti (₺)</label>
+                <input asp-for="PartsFee" inputmode="decimal" autocomplete="off" placeholder="0" class="money-input" />
+                <span asp-validation-for="PartsFee" class="text-danger"></span>
             </div>
 
             <div class="form-group full-width">

@@ -1,5 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Teknikservisyonetim.Models
 {
@@ -37,5 +38,42 @@ namespace Teknikservisyonetim.Models
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public DateTime? CompletedAt { get; set; }
+
+        // Ücret bilgileri
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal LaborFee { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal PartsFee { get; set; }
+
+        public List<Payment> Payments { get; set; } = new();
+
+        // Aşağıdakiler veritabanında tutulmaz, her seferinde hesaplanır
+        [NotMapped]
+        public string ServiceNo => $"SRV-{Id:D4}";
+
+        [NotMapped]
+        public decimal TotalFee => LaborFee + PartsFee;
+
+        [NotMapped]
+        public decimal PaidAmount => Payments.Sum(p => p.Amount);
+
+        [NotMapped]
+        public decimal Remaining => Math.Max(TotalFee - PaidAmount, 0);
+
+        [NotMapped]
+        public string PaymentStatus =>
+            TotalFee == 0 ? "Ücret Girilmedi" :
+            PaidAmount == 0 ? "Ödenmedi" :
+            Remaining > 0 ? "Kısmi Ödendi" : "Ödendi";
+
+        [NotMapped]
+        public string PaymentStatusClass => PaymentStatus switch
+        {
+            "Ödendi" => "status-completed",
+            "Kısmi Ödendi" => "status-progress",
+            "Ödenmedi" => "status-pending",
+            _ => "status-none"
+        };
     }
 }

@@ -1,4 +1,6 @@
-﻿@{
+﻿@using Teknikservisyonetim.Models
+
+@{
     ViewData["Title"] = "Raporlar";
 
     var deviceTypes = ViewBag.DeviceTypes as IEnumerable<dynamic>;
@@ -41,6 +43,26 @@
         <span>Tamamlanan Servis</span>
         <strong>@ViewBag.CompletedServices</strong>
         <i class="fa-solid fa-circle-check"></i>
+    </div>
+</div>
+
+<div class="report-stats money-stats">
+    <div class="report-card">
+        <span>Bu Ay Tahsilat</span>
+        <strong>@Money.Format((decimal)ViewBag.MonthCollected)</strong>
+        <i class="fa-solid fa-calendar-check"></i>
+    </div>
+
+    <div class="report-card">
+        <span>Toplam Tahsilat</span>
+        <strong>@Money.Format((decimal)ViewBag.TotalCollected)</strong>
+        <i class="fa-solid fa-sack-dollar"></i>
+    </div>
+
+    <div class="report-card">
+        <span>Bekleyen Alacak</span>
+        <strong>@Money.Format((decimal)ViewBag.TotalRemaining)</strong>
+        <i class="fa-solid fa-hourglass-half"></i>
     </div>
 </div>
 
@@ -91,6 +113,31 @@
         else
         {
             <p class="report-empty">Henüz cihaz kaydı bulunmuyor.</p>
+        }
+    </div>
+
+    <div class="dashboard-panel full-width">
+        <div class="panel-header">
+            <h2>Ödemesi Bekleyen Servisler</h2>
+        </div>
+
+        @if (((List<ServiceRecord>)ViewBag.UnpaidServices).Any())
+        {
+            <div class="report-list">
+                @foreach (var record in (List<ServiceRecord>)ViewBag.UnpaidServices)
+                {
+                    <div class="report-list-item">
+                        <a asp-controller="ServiceRecords" asp-action="Details" asp-route-id="@record.Id">
+                            #@record.ServiceNo - @(record.Device?.Customer?.FullName ?? "-")
+                        </a>
+                        <strong>@Money.Format(record.Remaining)</strong>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="report-empty">Bekleyen ödeme yok.</p>
         }
     </div>
 
