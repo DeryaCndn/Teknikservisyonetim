@@ -20,7 +20,7 @@ namespace Teknikservisyonetim.Models
         public string? OperationsPerformed { get; set; }
 
         [Required(ErrorMessage = "İşlemi yapan personel adı zorunludur.")]
-        [StringLength(100, MinimumLength = 3, ErrorMessage = "Personel adı 3-100 karakter arasında olmalıdır.")]
+        [StringLength(100, ErrorMessage = "Personel adı en fazla 100 karakter olabilir.")]
         [RegularExpression(@"^(?=.*\S).+$", ErrorMessage = "Personel adı boş bırakılamaz.")]
         public string TechnicianName { get; set; } = string.Empty;
 

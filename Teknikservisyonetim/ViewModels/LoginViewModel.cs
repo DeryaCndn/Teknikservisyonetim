@@ -14,5 +14,7 @@ namespace Teknikservisyonetim.ViewModels
         public string Password { get; set; } = string.Empty;
 
         public bool RememberMe { get; set; }
+
+        public string LoginType { get; set; } = "Personel";
     }
 }

@@ -104,7 +104,7 @@ namespace Teknikservisyonetim.Controllers
         public IActionResult Login(string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
-            return View();
+            return View(new LoginViewModel());
         }
 
         [HttpPost]
@@ -117,6 +117,16 @@ namespace Teknikservisyonetim.Controllers
 
             if (!ModelState.IsValid)
                 return View(model);
+
+            // Şifre doğru ama giriş türü yanlışsa içeri alma
+            var account = await _userManager.FindByEmailAsync(model.Email);
+            if (account != null &&
+                await _userManager.CheckPasswordAsync(account, model.Password) &&
+                await _userManager.IsInRoleAsync(account, "Admin") != (model.LoginType == "Admin"))
+            {
+                ModelState.AddModelError("", "Bu hesap seçtiğiniz giriş türüne ait değil.");
+                return View(model);
+            }
 
             var result = await _signInManager.PasswordSignInAsync(
                 model.Email,

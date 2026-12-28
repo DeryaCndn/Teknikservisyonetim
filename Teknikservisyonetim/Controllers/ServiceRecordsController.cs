@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -11,9 +12,12 @@ namespace Teknikservisyonetim.Controllers
     {
         private readonly ApplicationDbContext _context;
 
-        public ServiceRecordsController(ApplicationDbContext context)
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public ServiceRecordsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // Servis kayıtlarını listele, ara ve filtrele
@@ -93,6 +97,7 @@ namespace Teknikservisyonetim.Controllers
         public async Task<IActionResult> Create()
         {
             await LoadDevices();
+            await LoadPersonnel();
             return View(new ServiceRecordViewModel());
         }
 
@@ -106,6 +111,7 @@ namespace Teknikservisyonetim.Controllers
             if (!ModelState.IsValid)
             {
                 await LoadDevices(record.DeviceId);
+                await LoadPersonnel(record.TechnicianName);
                 return View(record);
             }
 
@@ -138,6 +144,7 @@ namespace Teknikservisyonetim.Controllers
                 return NotFound();
 
             await LoadDevices(record.DeviceId);
+            await LoadPersonnel(record.TechnicianName);
 
             var model = new ServiceRecordViewModel
             {
@@ -166,6 +173,7 @@ namespace Teknikservisyonetim.Controllers
             if (!ModelState.IsValid)
             {
                 await LoadDevices(record.DeviceId);
+                await LoadPersonnel(record.TechnicianName);
                 return View(record);
             }
 
@@ -231,6 +239,17 @@ namespace Teknikservisyonetim.Controllers
                 }
             }
 
+            // Personel listeden seçilmeli (eski kayıttaki isim korunabilir)
+            var existing = record.Id > 0 ? await _context.ServiceRecords.FindAsync(record.Id) : null;
+            if (record.TechnicianName != existing?.TechnicianName &&
+                !(await PersonnelNames()).Contains(record.TechnicianName))
+            {
+                ModelState.AddModelError(
+                    nameof(record.TechnicianName),
+                    "Lütfen listeden bir personel seçin."
+                );
+            }
+
             var allowedStatuses = new[]
             {
                 "Bekliyor",
@@ -245,6 +264,29 @@ namespace Teknikservisyonetim.Controllers
                     "Geçersiz servis durumu."
                 );
             }
+        }
+
+        // Ad soyadı olan personeller
+        private async Task<List<string>> PersonnelNames()
+        {
+            var users = await _userManager.GetUsersInRoleAsync("Personel");
+
+            return users
+                .Where(u => !string.IsNullOrWhiteSpace(u.FullName))
+                .Select(u => u.FullName!)
+                .Distinct()
+                .OrderBy(n => n)
+                .ToList();
+        }
+
+        private async Task LoadPersonnel(string? selected = null)
+        {
+            var names = await PersonnelNames();
+
+            if (!string.IsNullOrWhiteSpace(selected) && !names.Contains(selected))
+                names.Add(selected);
+
+            ViewBag.Personnel = new SelectList(names, selected);
         }
 
         // Cihaz listesini yükle

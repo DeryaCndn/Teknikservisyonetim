@@ -51,9 +51,10 @@
                 <label asp-for="TechnicianName">İşlemi Yapan Personel</label>
                 <div class="input-icon-wrapper">
                     <i class="fa-solid fa-user-gear"></i>
-                    <input asp-for="TechnicianName"
-                           type="text"
-                           placeholder="Personelin adını ve soyadını girin..." />
+                    <select asp-for="TechnicianName"
+                            asp-items="ViewBag.Personnel as SelectList">
+                        <option value="">Personel seçin</option>
+                    </select>
                 </div>
                 <span asp-validation-for="TechnicianName" class="text-danger"></span>
             </div>

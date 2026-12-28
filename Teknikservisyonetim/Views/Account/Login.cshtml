@@ -161,6 +161,12 @@
             font-size: 11px;
             margin-top: 28px;
         }
+        .login-type { display: flex; gap: 8px; margin-bottom: 20px; }
+        .login-type label { flex: 1; cursor: pointer; }
+        .login-type input { position: absolute; opacity: 0; }
+        .login-type span { display: block; text-align: center; padding: 10px; border: 1px solid #393044; border-radius: 9px; font-size: 13px; color: #aaa1b7; }
+        .login-type input:checked + span { background: #60358b; border-color: #9860ca; color: #fff; }
+        .login-type input:focus-visible + span { outline: 2px solid #d5b2f5; }
     </style>
 </head>
 
@@ -182,6 +188,11 @@
             @Html.AntiForgeryToken()
 
             <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="login-type">
+                <label><input type="radio" asp-for="LoginType" value="Personel" /><span>Personel Girişi</span></label>
+                <label><input type="radio" asp-for="LoginType" value="Admin" /><span>Yönetici Girişi</span></label>
+            </div>
 
             <div class="mb-3">
                 <label asp-for="Email" class="form-label">E-posta adresi</label>
@@ -219,5 +230,8 @@
         </div>
 
     </div>
+<script>
+    document.querySelector("form").addEventListener("submit", () => sessionStorage.setItem("oturum", "1"));
+</script>
 </body>
 </html>
